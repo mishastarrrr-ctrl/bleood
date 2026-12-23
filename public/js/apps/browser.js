@@ -3,7 +3,7 @@ import { h, on, menu, closeMenus, toast, clamp, store, settings, emit } from "..
 import { openWindow, drag } from "../wm.js";
 import { launch } from "../apps.js";
 import { glyph } from "../icons.js";
-import { createFrame, dropFrame, realUrl, tap } from "../proxy.js";
+import { createFrame, dropFrame, net, realUrl, tap } from "../proxy.js";
 import { toUrl, hostOf, library, favicon, learnFavicon, ENGINES, suggest } from "../web.js";
 import { shield, nothing, TIDY } from "../shield.js";
 import { isDownload, nameFor, keep, grab } from "../downloads.js";
@@ -376,9 +376,12 @@ class Tab {
     this.title = host || "Can't open page";
     this.error = h("div.sheet.lost",
       h("img", { src: "/img/seal-sm.webp", alt: "", width: 170, height: 159 }),
-      h("h2", `Couldn't reach ${host || "that page"}`),
-      h("p", "Check the address for typos. If it looks right, the site may be down or refusing the proxy."),
-      message && h("code", message),
+      // when bleood itself is offline, the address isn't the problem
+      ...(net.state === "off"
+        ? [h("h2", "Floe is offline"), h("p", message)]
+        : [h("h2", `Couldn't reach ${host || "that page"}`),
+          h("p", "Check the address for typos. If it looks right, the site may be down or refusing the proxy."),
+          message && h("code", message)]),
       h("button.btn.main", { onclick: () => this.go(target) }, "Try again"));
     this.pane.append(this.error);
     this.browser.sync();

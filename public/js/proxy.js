@@ -53,6 +53,11 @@ async function start() {
   try {
     await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
   } catch (cause) {
+    // A static host serves public/ but not the Scramjet files or the tunnel, which come from server.js.
+    const part = await fetch("/controller/controller.sw.js", { method: "HEAD" }).catch(() => null);
+    if (part?.status === 404) {
+      throw new Error("This copy of bleood is online without its server, so it can't load websites. Everything else works.", { cause });
+    }
     // Browsers built into other apps often refuse service workers, and their own error doesn't say so.
     throw new Error("This browser blocked the part of bleood that loads websites. Open bleood in Firefox, Chrome or Safari instead.", { cause });
   }

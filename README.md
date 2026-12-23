@@ -58,9 +58,10 @@ the command is running and your computer is awake. Press Ctrl+C to go offline.
 
 If you use a server instead:
 
-- Read the host's rules first. Many ban proxies, including Railway and Koyeb.
+- Read the host's rules first. Many ban proxies, including
+  [Vercel](https://vercel.com/docs/limits/fair-use-guidelines), Railway and Koyeb.
 - It has to run Node, allow WebSockets and serve over **HTTPS**, which Scramjet's service worker needs.
-  Static hosts such as GitHub Pages can't run the tunnel.
+  Static hosts such as GitHub Pages can't run the tunnel, so the desktop opens there but Floe stays offline.
 - Set `HOST=0.0.0.0`, and set `PASSWORD` so strangers can't use it.
 
 ## How it fits together
