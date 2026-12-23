@@ -77,7 +77,7 @@ export default () => {
           },
         }, "Erase")),
       h("div.about", h("img", { src: "/img/seal-sm.webp", alt: "", width: 104, height: 97 }),
-        h("div", h("img", { src: "/img/logo.png", alt: "bleood", width: 135, height: 40 }), h("p", "Version 1.0. Proxy by Scramjet, from Mercury Workshop.")))),
+        h("div", h("img", { src: "/img/logo.png", alt: "bleood", width: 135, height: 40 }), h("p", "Version 1.0. Made by Misha.")))),
   });
   const off = [on("net", drawNet), on("settings", () => { theme.redraw(); clock.redraw(); })];
   win.on("close", () => off.forEach((f) => f()));
