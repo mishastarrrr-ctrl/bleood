@@ -1,4 +1,4 @@
-import { h, ask, toast } from "../util.js";
+import { h, ask, toast, emit } from "../util.js";
 import { openWindow } from "../wm.js";
 import { download } from "./files.js";
 import * as fs from "../fs.js";
@@ -24,7 +24,7 @@ export default ({ path } = {}) => {
       ctx.drawImage(pic, 0, 0, canvas.width, canvas.height);
     };
     pic.onerror = () => toast("That picture is damaged.");
-    pic.src = fs.read(path);
+    pic.src = fs.urlOf(path);
   }
 
   const keep = () => {
@@ -72,6 +72,7 @@ export default ({ path } = {}) => {
     try {
       fs.write(file, canvas.toDataURL("image/png"));
       win.setTitle(fs.base(file));
+      emit("session");
       toast(`Saved to ${file.slice(1)}`);
     } catch (err) { toast(err.message); }
   }
@@ -86,6 +87,7 @@ export default ({ path } = {}) => {
         h("button.btn.main", { onclick: save }, "Save")),
       h("div.easel", canvas)],
   });
+  win.keep = () => ({ path: file && fs.exists(file) ? file : undefined });
   win.el.addEventListener("keydown", (e) => {
     if (!(e.metaKey || e.ctrlKey)) return;
     if (e.key === "z" && undo.length) { e.preventDefault(); undoBtn.click(); }

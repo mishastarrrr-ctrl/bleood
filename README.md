@@ -16,6 +16,23 @@ npm start
 
 Then open <http://localhost:4040>. Set `PORT` to use another port.
 
+## What's in it
+
+- **Floe**, the browser: tabs you can drag, pin and mute, an ad and tracker shield you can switch off per site,
+  downloads that land in Files, find in page, search suggestions, per-site zoom, and pop-out video where your
+  browser allows it. The shield blocks known ad and tracker servers, so YouTube's own ads still play.
+- **Files** for any kind of file, with a Trash. Drag files in from your computer.
+- **Music** with a dreadlock visualiser and background sounds, **Viewer** for pictures, videos and PDFs,
+  **Thin Ice** (minesweeper), and Notes, Paint, Terminal, Calculator and the fish game.
+- Windows and tabs come back after a refresh.
+- Scenes, colours, snow, and your own picture as the background, in Settings. Click the clock for the calendar
+  and quick switches, or the seal for a bark.
+- Shortcuts are listed in Settings. The most useful are Cmd/Ctrl+K to search and Alt+O to see every window.
+
+**Settings, System** can save everything to one `.bleood` file and load it back. Browsers keep data separately for
+each address, and a shared link's address changes each time, so use that file to move your things across.
+It doesn't include logins to websites.
+
 ## Put it online
 
 The free way is to run it on your own computer behind a
@@ -57,7 +74,12 @@ If you use a server instead:
 | `public/js/proxy.js` | Starts Scramjet and its transport |
 | `public/js/apps/browser.js` | Floe: tabs, history, address bar, popups |
 | `public/js/wm.js` | Window manager |
-| `public/js/fs.js` | Virtual files, stored in IndexedDB |
+| `public/js/shield.js`, `downloads.js`, `find.js` | Floe's ad shield, downloads, and find in page |
+| `public/js/fs.js` | Virtual files and Trash, stored in IndexedDB |
+| `public/js/session.js`, `backup.js` | Bringing windows back after a refresh, and `.bleood` files |
+| `public/js/look.js`, `weather.js` | Scenes, colours and snow |
+| `public/js/panel.js`, `overview.js`, `keys.js` | Panel under the clock, all-windows view, shortcuts |
+| `public/js/player.js` | Everything that makes sound |
 | `public/js/apps.js` | App list. Add an entry and a file in `js/apps/` to make a new app |
 
 ## Good to know

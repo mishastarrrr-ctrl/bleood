@@ -10,6 +10,7 @@ export function h(spec, props, ...kids) {
   for (const [k, v] of Object.entries(props || {})) {
     if (v == null || v === false) continue;
     if (k === "html") el.innerHTML = v; // only ever used with our own static SVG
+    else if (k === "className") el.className = `${el.className} ${v}`.trim();
     else if (k === "style") el.style.cssText = v;
     else if (k in el && !k.startsWith("aria") && k !== "list") el[k] = v;
     else el.setAttribute(k, v === true ? "" : v);
@@ -49,7 +50,11 @@ export function on(name, fn) {
   return () => bus.removeEventListener(name, wrap);
 }
 
-const DEFAULTS = { theme: "day", clock: true, search: "google", transport: "libcurl" };
+const DEFAULTS = {
+  theme: "day", scene: "ice", accent: "blood", own: "", snow: true, seal: true, clock: true,
+  search: "google", suggest: true, shield: true, transport: "libcurl",
+  reopen: true, volume: 0.8,
+};
 export const settings = {
   get: (key) => store.get("settings", {})[key] ?? DEFAULTS[key],
   set(key, value) {
@@ -61,13 +66,42 @@ export const settings = {
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const isSmall = () => innerWidth < 720;
 
-export function toast(message) {
-  const el = h("div.toast", message);
-  document.getElementById("toasts").append(el);
-  setTimeout(() => {
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export function sizeOf(bytes) {
+  if (bytes < 1000) return `${bytes} bytes`;
+  const units = ["KB", "MB", "GB"];
+  let n = bytes / 1000;
+  let i = 0;
+  while (n >= 1000 && i < 2) { n /= 1000; i++; }
+  return `${n < 10 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
+}
+
+/** A message at the bottom. actions: [["Undo", fn]]. stay: keep it until .close() or .done(). */
+export function toast(message, { actions = [], stay = false } = {}) {
+  const text = h("span", message);
+  const el = h("div.toast", text);
+  let timer = 0;
+  const close = () => {
+    clearTimeout(timer);
     el.classList.add("out");
     setTimeout(() => el.remove(), 250);
-  }, 3200);
+  };
+  const offer = (list) => {
+    el.querySelectorAll("button").forEach((b) => b.remove());
+    el.append(...list.map(([label, run]) => h("button", { onclick: () => { close(); run(); } }, label)));
+    if (!stay) timer = setTimeout(close, list.length ? 7000 : 3200);
+  };
+  document.getElementById("toasts").append(el);
+  offer(actions);
+  return {
+    close,
+    say: (words) => (text.textContent = words),
+    done(words, list = []) {
+      stay = false;
+      text.textContent = words;
+      offer(list);
+    },
+  };
 }
 
 /** Popup menu. items: [{ label, run, hint, danger, off }, "-"] */

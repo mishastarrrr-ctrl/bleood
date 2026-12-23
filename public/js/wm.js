@@ -1,5 +1,5 @@
 // Window manager: open, move, resize, snap, stack.
-import { h, clamp, store, isSmall, emit, closeMenus } from "./util.js";
+import { h, clamp, store, isSmall, emit, closeMenus, calm } from "./util.js";
 import { glyph } from "./icons.js";
 
 const layer = document.getElementById("windows");
@@ -7,6 +7,12 @@ const snapGhost = document.getElementById("snap");
 const wins = [];
 let top = 10;
 let focused = null;
+
+/** Where a snapped window sits, as percentages of the free area: left, top, width, height. */
+const SNAPS = {
+  left: [0, 0, 50, 100], right: [50, 0, 50, 100],
+  tl: [0, 0, 50, 50], tr: [50, 0, 50, 50], bl: [0, 50, 50, 50], br: [50, 50, 50, 50],
+};
 
 export const windows = () => wins;
 export const focusedWindow = () => focused;
@@ -18,7 +24,7 @@ function area() {
 
 class Win {
   constructor({ app, title, w = 720, h: height = 480, minW = 300, minH = 200, content, header, className = "" }) {
-    Object.assign(this, { app, minW, minH, max: false, minimized: false, snap: null });
+    Object.assign(this, { app, title, minW, minH, max: false, minimized: false, snap: null });
     this.listeners = { close: [], focus: [], resize: [] };
 
     this.titleEl = h("span.win-title", title);
@@ -62,10 +68,10 @@ class Win {
 
   paint() {
     const { x, y, w, h: height } = this.rect;
-    Object.assign(this.el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${height}px` });
+    const [left, top, width, tall] = this.snap ? SNAPS[this.snap].map((n) => `${n}%`) : [x, y, w, height].map((n) => `${n}px`);
+    Object.assign(this.el.style, { left, top, width, height: tall });
     this.el.classList.toggle("max", this.max);
     this.el.classList.toggle("snapped", !!this.snap);
-    this.el.dataset.snap = this.snap || "";
     this.maxBtn.innerHTML = this.max ? glyph.restore : glyph.max;
     this.maxBtn.setAttribute("aria-label", this.max ? "Restore" : "Maximize");
   }
@@ -81,6 +87,7 @@ class Win {
     if (this.minimized) {
       this.minimized = false;
       this.el.hidden = false;
+      this.fly(false);
     }
     if (focused !== this) {
       focused?.el.classList.remove("focused");
@@ -101,15 +108,60 @@ class Win {
 
   minimize() {
     this.minimized = true;
-    this.el.hidden = true;
+    const wait = this.fly(true);
+    setTimeout(() => { if (this.minimized) this.el.hidden = true; }, wait);
     if (focused === this) focusNext();
     emit("windows");
+  }
+
+  /** Shrink into the dock, or grow back out of it. Returns how long that takes. */
+  fly(away) {
+    const dock = document.querySelector(`#dock [data-app="${this.app}"]`);
+    if (!dock || calm() || document.hidden) return 0;
+    const a = this.el.getBoundingClientRect();
+    const b = dock.getBoundingClientRect();
+    const steps = [
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${b.x + b.width / 2 - a.x - a.width / 2}px, ${b.y + b.height / 2 - a.y - a.height / 2}px) scale(.06)`, opacity: 0.2 },
+    ];
+    this.el.animate(away ? steps : steps.reverse(), { duration: 210, easing: away ? "cubic-bezier(.5, 0, .8, .6)" : "cubic-bezier(.2, .5, .3, 1)", fill: away ? "forwards" : "none" })
+      .finished.then((run) => setTimeout(() => run.cancel(), 40), () => {});
+    return 210;
   }
 
   toggleMax() {
     this.max = !this.max;
     if (this.max) this.snap = null;
     this.paint();
+    emit("windows");
+  }
+  snapTo(where) {
+    this.max = where === "max";
+    this.snap = SNAPS[where] ? where : null;
+    this.paint();
+    emit("windows");
+  }
+  resizeTo(w, height) {
+    const a = area();
+    this.rect.w = Math.min(w, a.w);
+    this.rect.h = Math.min(height, a.h);
+    this.rect.x = clamp(this.rect.x, 0, a.w - this.rect.w);
+    this.rect.y = clamp(this.rect.y, 0, a.h - this.rect.h);
+    this.paint();
+  }
+
+  /** How it sits, for putting it back after a refresh. */
+  get place() { return { rect: { ...this.rect }, max: this.max, snap: this.snap, minimized: this.minimized }; }
+  set place({ rect, max, snap, minimized }) {
+    Object.assign(this.rect, rect);
+    this.max = !!max;
+    this.snap = SNAPS[snap] ? snap : null;
+    this.paint();
+    fit(this);
+    if (minimized) {
+      this.minimized = this.el.hidden = true;
+      if (focused === this) focusNext();
+    }
   }
 
   close() {
@@ -155,16 +207,15 @@ class Win {
       this.paint();
       const origin = layer.getBoundingClientRect();
       const px = ev.clientX - origin.left;
-      target = ev.clientY - origin.top < 4 ? "max" : px < 8 ? "left" : px > a.w - 8 ? "right" : null;
+      const py = ev.clientY - origin.top;
+      const side = px < 8 ? "left" : px > a.w - 8 ? "right" : null;
+      target = side ? (py < a.h * 0.22 ? "t" : py > a.h * 0.78 ? "b" : "") + (py < a.h * 0.22 || py > a.h * 0.78 ? side[0] : side) : py < 4 ? "max" : null;
       snapGhost.hidden = !target;
       snapGhost.dataset.to = target || "";
     }, () => {
       snapGhost.hidden = true;
-      if (target === "max") this.toggleMax();
-      else if (target) {
-        this.snap = target;
-        this.paint();
-      }
+      if (target) this.snapTo(target);
+      else emit("windows");
     });
   }
 
@@ -188,7 +239,10 @@ class Win {
         r.y = from.y + from.h - r.h;
       }
       this.paint();
-    }, () => this.remember());
+    }, () => {
+      this.remember();
+      emit("windows");
+    });
   }
 }
 
@@ -218,14 +272,26 @@ function focusNext() {
 export const openWindow = (options) => new Win(options);
 export const blurWindows = () => Win.blurAll();
 
-// Keep windows reachable when the real browser window shrinks.
-addEventListener("resize", () => {
+/** Keep a window reachable when the real browser window is smaller than it was. */
+function fit(w) {
   const a = area();
-  for (const w of wins) {
-    w.rect.w = Math.max(Math.min(w.rect.w, a.w), Math.min(w.minW, a.w));
-    w.rect.h = Math.max(Math.min(w.rect.h, a.h), Math.min(w.minH, a.h));
-    w.rect.x = clamp(w.rect.x, 0, Math.max(0, a.w - w.rect.w));
-    w.rect.y = clamp(w.rect.y, 0, Math.max(0, a.h - w.rect.h));
-    w.paint();
-  }
-});
+  w.rect.w = Math.max(Math.min(w.rect.w, a.w), Math.min(w.minW, a.w));
+  w.rect.h = Math.max(Math.min(w.rect.h, a.h), Math.min(w.minH, a.h));
+  w.rect.x = clamp(w.rect.x, 0, Math.max(0, a.w - w.rect.w));
+  w.rect.y = clamp(w.rect.y, 0, Math.max(0, a.h - w.rect.h));
+  w.paint();
+}
+addEventListener("resize", () => wins.forEach(fit));
+
+const byDepth = () => [...wins].sort((a, b) => b.el.style.zIndex - a.el.style.zIndex);
+/** The deepest window comes to the top, so pressing again walks through all of them. */
+export function nextWindow() {
+  const shown = byDepth().filter((w) => !w.minimized);
+  shown.at(-1)?.focus();
+}
+/** Hide every window, or bring them all back. */
+export function showDesktop() {
+  const shown = wins.filter((w) => !w.minimized);
+  if (shown.length) shown.forEach((w) => w.minimize());
+  else byDepth().reverse().forEach((w) => w.focus());
+}

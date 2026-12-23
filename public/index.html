@@ -7,19 +7,24 @@
   <meta name="description" content="A seal-powered operating system that lives in a browser tab.">
   <meta name="theme-color" content="#97a7b8">
   <link rel="icon" type="image/png" href="/img/icon.png">
+  <link rel="apple-touch-icon" href="/img/icon.png">
+  <link rel="manifest" href="/bleood.webmanifest" crossorigin="use-credentials">
   <link rel="preload" as="image" href="/img/ice.webp">
   <link rel="preload" as="image" href="/img/seal.webp">
   <link rel="stylesheet" href="/css/os.css">
   <link rel="stylesheet" href="/css/apps.css">
 </head>
 <body>
-  <div id="desktop">
+  <div id="desktop" data-scene="ice">
+    <img id="own" alt="" hidden>
     <div class="scene" aria-hidden="true">
       <img class="scene-ice" src="/img/ice.webp" alt="">
       <div class="scene-tint"></div>
+      <div class="scene-lights"><i></i><i></i><i></i></div>
       <div id="clock"></div>
-      <img class="scene-seal" src="/img/seal.webp" alt="">
+      <img class="scene-seal" src="/img/seal.webp" alt="" draggable="false">
     </div>
+    <canvas id="snow" aria-hidden="true"></canvas>
     <div id="icons"></div>
   </div>
 
@@ -28,8 +33,10 @@
     <span id="bar-app"></span>
     <span class="grow"></span>
     <button id="net" data-state="wait"><i></i><span>Connecting</span></button>
+    <button id="song" aria-label="Pause the music" hidden></button>
+    <button id="all" aria-label="See every open window" title="Every open window (Alt+O)"></button>
     <button id="mode" aria-label="Switch between day and night"></button>
-    <time id="bar-time"></time>
+    <button id="bar-time" aria-haspopup="dialog" aria-expanded="false"></button>
   </header>
 
   <nav id="dock" aria-label="Apps"></nav>

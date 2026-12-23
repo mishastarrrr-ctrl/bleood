@@ -1,4 +1,5 @@
-import { h, ask, toast } from "../util.js";
+import { h, ask, toast, emit } from "../util.js";
+import { launch } from "../apps.js";
 import { openWindow } from "../wm.js";
 import { download } from "./files.js";
 import * as fs from "../fs.js";
@@ -7,9 +8,10 @@ export default ({ path, fresh = false } = {}) => {
   let file = path || fs.freeName("/Documents", "note.txt");
   let timer = null;
   let dirty = false;
+  const isPage = () => /\.html?$/i.test(file);
   const status = h("span.muted");
   const count = h("span.muted");
-  const text = h("textarea.page", { value: fresh || !path ? "" : fs.read(file), placeholder: "Start typing. It saves as you go.", "aria-label": "Note text", spellcheck: true });
+  const text = h("textarea.page", { value: fresh || !path || !fs.exists(file) ? "" : fs.read(file), placeholder: "Start typing. It saves as you go.", "aria-label": "Note text", spellcheck: true });
 
   function save() {
     clearTimeout(timer);
@@ -48,14 +50,18 @@ export default ({ path, fresh = false } = {}) => {
       if (fs.exists(file)) fs.move(file, to);
       file = to;
       win.setTitle(fs.base(file));
+      run.hidden = !isPage();
+      emit("session");
     } catch (err) { toast(err.message); }
   }
 
+  const run = h("button.btn.main", { hidden: !isPage(), onclick: () => { dirty = true; save(); launch("viewer", { path: file }); } }, "Run");
   const win = openWindow({
     app: "notes", title: fs.base(file), w: 560, h: 460,
     content: [text, h("div.foot", count, status, h("span.grow"), h("button.btn", { onclick: rename }, "Rename"),
-      h("button.btn", { onclick: () => { dirty = true; save(); download(file); } }, "Download"))],
+      h("button.btn", { onclick: () => { dirty = true; save(); download(file); } }, "Download"), run)],
   });
+  win.keep = () => { save(); return { path: file }; };
   win.on("close", save);
   measure();
   text.focus();

@@ -8,10 +8,13 @@ export const APPS = [
   { id: "files", name: "Files", about: "Your folders", many: true },
   { id: "notes", name: "Notes", about: "Text editor", many: true },
   { id: "terminal", name: "Terminal", about: "Command line", many: true },
+  { id: "music", name: "Music", about: "Your songs, and sounds to think to" },
   { id: "paint", name: "Paint", about: "Draw something" },
   { id: "calc", name: "Calculator", about: "Sums" },
   { id: "fish", name: "Fish Run", about: "Feed the seal" },
+  { id: "thinice", name: "Thin Ice", about: "Minesweeper on a frozen sea" },
   { id: "settings", name: "Settings", about: "Look, browser, storage" },
+  { id: "viewer", name: "Viewer", about: "Pictures, video, documents", many: true, hidden: true },
 ];
 export const appById = (id) => APPS.find((a) => a.id === id);
 
@@ -19,7 +22,11 @@ export const appById = (id) => APPS.find((a) => a.id === id);
 export async function launch(id, args = {}) {
   const app = appById(id);
   const open = windows().find((w) => w.app === id);
-  if (open && !app.many) return open.focus();
+  if (open && !app.many) {
+    open.focus();
+    open.again?.(args);
+    return open;
+  }
   try {
     const mod = await import(`./apps/${id}.js`);
     return mod.default(args);
@@ -47,7 +54,11 @@ export async function openUrl(url) {
 }
 
 export function openPath(path) {
-  if (fs.isDir(path)) return launch("files", { path });
-  if (fs.isImage(path)) return launch("paint", { path });
-  return launch("notes", { path });
+  switch (fs.kindOf(path)) {
+    case "dir": return launch("files", { path });
+    case "audio": return launch("music", { play: path });
+    case "image": case "video": case "pdf": case "page": return launch("viewer", { path });
+    case "text": return launch("notes", { path });
+    default: toast(`Nothing here opens ${fs.base(path)}. You can save it to your device from Files.`);
+  }
 }

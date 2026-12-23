@@ -26,6 +26,17 @@ export function hostOf(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
 }
 
+/** What other people search for that starts like this. Never throws: suggestions are a nicety. */
+export async function suggest(text) {
+  try {
+    const { status, blob } = await fetchRaw(`https://duckduckgo.com/ac/?type=list&q=${encodeURIComponent(text)}`);
+    const list = status === 200 ? JSON.parse(await blob.text())[1] : [];
+    return Array.isArray(list) ? list.filter((s) => typeof s === "string").slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+}
+
 /* ---------- bookmarks and history ---------- */
 const STARTERS = [
   ["Google", "https://www.google.com/"],

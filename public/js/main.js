@@ -1,25 +1,24 @@
-import { h, on, settings, menu, toast, ask, isSmall, bus } from "./util.js";
-import { icon, glyph } from "./icons.js";
+import { h, on, settings, menu, toast, ask, isSmall, bus, calm } from "./util.js";
+import { icon, glyph, fileIcon } from "./icons.js";
 import { APPS, appById, launch, toggle, openPath, openUrl } from "./apps.js";
 import { windows, focusedWindow, blurWindows } from "./wm.js";
 import { connect, net } from "./proxy.js";
+import { applyLook } from "./look.js";
+import { startWeather } from "./weather.js";
+import { player, bark } from "./player.js";
+import { overview } from "./overview.js";
+import { reopen } from "./session.js";
+import { DRAG, takesFiles } from "./dnd.js";
+import { closePanel } from "./panel.js";
+import "./keys.js";
+import "./install.js";
 import { toUrl } from "./web.js";
 import * as fs from "./fs.js";
 
 const $ = (id) => document.getElementById(id);
 
-/* ---------- theme ---------- */
-function applyTheme() {
-  const pick = settings.get("theme");
-  const hour = new Date().getHours();
-  const night = pick === "night" || (pick === "auto" && (hour < 7 || hour >= 19));
-  document.documentElement.dataset.theme = night ? "night" : "day";
-  $("mode").innerHTML = night ? glyph.sun : glyph.moon;
-  $("clock").hidden = !settings.get("clock");
-}
 $("mode").onclick = () =>
   settings.set("theme", document.documentElement.dataset.theme === "night" ? "day" : "night");
-on("settings", applyTheme);
 
 /* ---------- clock: the numerals melt from midnight to midnight ---------- */
 function tick() {
@@ -33,13 +32,13 @@ function tick() {
   $("clock").replaceChildren(h("span", day), h("b", { style: `font-variation-settings:"YEAR" ${melt}` }, h("i", hh), h("i", mm)));
   $("bar-time").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   $("bar-time").title = day;
-  if (settings.get("theme") === "auto") applyTheme();
+  if (settings.get("theme") === "auto") applyLook();
   setTimeout(tick, 60050 - (Date.now() % 60000));
 }
 
 /* ---------- dock ---------- */
 function buildDock() {
-  $("dock").append(...APPS.map((app) =>
+  $("dock").append(...APPS.filter((app) => !app.hidden).map((app) =>
     h("button", {
       "data-app": app.id,
       "aria-label": app.name,
@@ -68,14 +67,35 @@ bus.addEventListener("windows", () => {
 
 /* ---------- desktop icons ---------- */
 function drawIcons() {
+  const trashed = fs.list(fs.TRASH).length;
+  const bin = h("button", {
+    html: icon("trash", 48),
+    title: "Trash",
+    ondblclick: () => openPath(fs.TRASH),
+    onclick: () => isSmall() && openPath(fs.TRASH),
+    onkeydown: (e) => e.key === "Enter" && openPath(fs.TRASH),
+    oncontextmenu: (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      menu(e.clientX, e.clientY, [
+        { label: "Open", run: () => openPath(fs.TRASH) },
+        { label: "Empty Trash", danger: true, off: !trashed, run: emptyTrash },
+      ]);
+    },
+  }, h("span", trashed ? `Trash (${trashed})` : "Trash"));
+  takesFiles(bin, fs.TRASH, bin);
   $("icons").replaceChildren(...fs.list("/Desktop").map((node) => {
-    const kind = node.type === "dir" ? "folder" : fs.isImage(node.name) ? "image" : "file";
-    return h("button", {
-      html: icon(kind, 48),
+    const button = h("button", {
+      html: fileIcon(node.path, 48),
       title: node.name,
+      draggable: true,
+      ondragstart: (e) => e.dataTransfer.setData(DRAG, JSON.stringify([node.path])),
       ondblclick: () => openPath(node.path),
       onclick: () => isSmall() && openPath(node.path),
-      onkeydown: (e) => e.key === "Enter" && openPath(node.path),
+      onkeydown: (e) => {
+        if (e.key === "Enter") openPath(node.path);
+        if (e.key === "Delete" || e.key === "Backspace") trash(node);
+      },
       oncontextmenu: (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -83,23 +103,50 @@ function drawIcons() {
           { label: "Open", run: () => openPath(node.path) },
           { label: "Rename", run: () => rename(node) },
           "-",
-          { label: "Delete", danger: true, run: () => trash(node) },
+          { label: "Move to Trash", run: () => trash(node) },
         ]);
       },
     }, h("span", node.name));
-  }));
+    if (node.type === "dir") takesFiles(button, node.path, button);
+    return button;
+  }), bin);
+}
+takesFiles($("desktop"), "/Desktop");
+async function emptyTrash() {
+  const n = fs.list(fs.TRASH).length;
+  if (await ask({ title: "Empty the Trash?", note: `${n} ${n === 1 ? "item" : "items"} will be gone for good.`, ok: "Empty", danger: true })) fs.emptyTrash();
 }
 async function rename(node) {
   const name = await ask({ title: `Rename ${node.name}`, value: node.name, ok: "Rename" });
   if (name) attempt(() => fs.move(node.path, fs.join("/Desktop", name.replaceAll("/", "-"))));
 }
-async function trash(node) {
-  if (await ask({ title: `Delete ${node.name}?`, note: "This can't be undone.", ok: "Delete", danger: true })) fs.remove(node.path);
+function trash(node) {
+  attempt(() => {
+    const at = fs.trash(node.path);
+    toast(`${node.name} moved to Trash`, { actions: [["Undo", () => fs.restore(at)]] });
+  });
 }
 function attempt(fn) {
   try { fn(); } catch (err) { toast(err.message); }
 }
 on("fs", drawIcons);
+on("unsaved", ({ name, full }) => toast(full ? `There's no room left to save ${name}. Empty the Trash or delete something big.` : `${name} couldn't be saved.`));
+
+/* ---------- the seal likes attention ---------- */
+document.querySelector(".scene-seal").onclick = (e) => {
+  // the picture is a rectangle but the seal isn't
+  const box = e.currentTarget.getBoundingClientRect();
+  if (Math.hypot((e.clientX - box.left) / box.width - 0.5, (e.clientY - box.top) / box.height - 0.5) > 0.5) return;
+  bark();
+  if (calm()) return;
+  e.currentTarget.animate([
+    { transform: "none" },
+    { transform: "scale(1.035, .955)", offset: 0.22 },
+    { transform: "scale(.985, 1.03) rotate(-.8deg)", offset: 0.5 },
+    { transform: "scale(1.008, .993)", offset: 0.76 },
+    { transform: "none" },
+  ], { duration: 420, easing: "ease-out", composite: "replace" });
+};
 
 $("desktop").addEventListener("pointerdown", blurWindows);
 $("desktop").addEventListener("contextmenu", (e) => {
@@ -108,6 +155,7 @@ $("desktop").addEventListener("contextmenu", (e) => {
     { label: "New note", run: () => launch("notes", { path: fs.freeName("/Desktop", "note.txt"), fresh: true }) },
     { label: "New folder", run: () => attempt(() => fs.mkdir(fs.freeName("/Desktop", "folder"))) },
     "-",
+    { label: "All windows", hint: "Alt O", run: overview },
     { label: "Open browser", run: () => launch("browser") },
     { label: "Change the look", run: () => launch("settings") },
   ]);
@@ -120,6 +168,17 @@ function drawNet() {
   $("net").title = net.state === "off" ? `${net.error} Click to try again.` : "Scramjet proxy";
 }
 on("net", drawNet);
+/* ---------- music in the bar ---------- */
+on("player", () => {
+  $("song").hidden = !player.path;
+  $("song").innerHTML = player.playing ? glyph.pause : glyph.play;
+  $("song").ariaLabel = player.playing ? "Pause the music" : "Play the music";
+  $("song").title = player.path ? fs.base(player.path) : "";
+});
+$("song").onclick = () => player.toggle();
+$("all").innerHTML = glyph.grid;
+$("all").onclick = overview;
+
 $("net").onclick = () => net.state === "off" ? connect() : launch("settings");
 
 /* ---------- launcher ---------- */
@@ -131,6 +190,7 @@ function closeLauncher() {
 }
 function openLauncher() {
   if (launcher) return closeLauncher();
+  closePanel();
   const input = h("input", { placeholder: "Search apps, files and the web", "aria-label": "Search apps, files and the web", spellcheck: false, autocomplete: "off" });
   const results = h("div.launch-results");
   let rows = [];
@@ -150,10 +210,10 @@ function openLauncher() {
   const draw = () => {
     const q = input.value.trim();
     const hit = (text) => text.toLowerCase().includes(q.toLowerCase());
-    rows = APPS.filter((a) => !q || hit(a.name) || hit(a.about)).map((a) => row(icon(a.id, 36), a.name, a.about, () => launch(a.id)));
+    rows = APPS.filter((a) => !a.hidden).filter((a) => !q || hit(a.name) || hit(a.about)).map((a) => row(icon(a.id, 36), a.name, a.about, () => launch(a.id)));
     if (q) {
       rows.push(...fs.allFiles().filter((p) => hit(fs.base(p))).slice(0, 5)
-        .map((p) => row(icon(fs.isImage(p) ? "image" : "file", 36), fs.base(p), fs.parent(p), () => openPath(p))));
+        .map((p) => row(fileIcon(p, 36), fs.base(p), fs.parent(p), () => openPath(p))));
       const url = toUrl(q);
       const direct = !/\s/.test(q) && url.includes(q.replace(/^https?:\/\//, "").split("/")[0]) && !url.includes("?");
       const web = row(icon("browser", 36), direct ? `Go to ${q}` : `Search the web for “${q}”`, "Floe", () => openUrl(url));
@@ -195,7 +255,7 @@ addEventListener("keydown", (e) => {
 });
 
 /* ---------- boot ---------- */
-applyTheme();
+applyLook();
 tick();
 buildDock();
 drawNet();
@@ -206,7 +266,10 @@ await Promise.all([
   document.fonts.load('80px "Climate Crisis"').catch(() => {}),
   ...[...document.querySelectorAll(".scene img")].map((img) => img.decode().catch(() => {})),
 ]);
+applyLook();
 drawIcons();
+startWeather();
+await Promise.race([reopen(), new Promise((go) => setTimeout(go, 1500))]); // never hold up the desktop for a slow window
 setTimeout(() => {
   $("boot").classList.add("done");
   setTimeout(() => $("boot").remove(), 600);
