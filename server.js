@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { brotliCompress, constants, gzip } from "node:zlib";
 import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
+import { makeGate } from "./gate.js";
 
 const PORT = Number(process.env.PORT) || 4040;
 // Local-only by default: this process can fetch any website for whoever reaches it.
@@ -67,7 +68,10 @@ function resolvePath(pathname) {
   return null;
 }
 
+const gate = makeGate(process.env.PASSWORD, sameOrigin);
+
 async function serve(req, res) {
+  if (gate && (await gate.handle(req, res))) return;
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" }).end();
     return;
@@ -89,7 +93,7 @@ async function serve(req, res) {
   const etag = `"${info.size.toString(36)}-${Math.round(info.mtimeMs).toString(36)}"`;
   const headers = {
     "Content-Type": TYPES[ext] || "application/octet-stream",
-    "Cache-Control": ext === ".woff2" ? "public, max-age=604800" : "no-cache",
+    "Cache-Control": ext === ".woff2" ? "private, max-age=604800" : "private, no-cache",
     "X-Content-Type-Options": "nosniff",
     ETag: etag,
     Vary: "Accept-Encoding",
@@ -141,7 +145,7 @@ function sameOrigin(req) {
 }
 
 server.on("upgrade", (req, socket, head) => {
-  if (req.url === "/wisp/" && sameOrigin(req)) wisp.routeRequest(req, socket, head);
+  if (req.url === "/wisp/" && sameOrigin(req) && (!gate || gate.signedIn(req))) wisp.routeRequest(req, socket, head);
   else socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
 });
 
@@ -155,4 +159,5 @@ server.on("error", (err) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`bleood is afloat at http://${HOST === "127.0.0.1" ? "localhost" : HOST}:${PORT}`);
+  if (!gate && HOST !== "127.0.0.1") console.warn("No PASSWORD is set: anyone who can reach this can browse through it.");
 });

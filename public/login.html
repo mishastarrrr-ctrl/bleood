@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>bleood</title>
+  <link rel="icon" type="image/png" href="/img/icon.png">
+  <style>
+    @font-face { font-family: "Onest"; src: url("/fonts/onest/onest-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; padding: 24px; font: 16px/1.45 "Onest", system-ui, sans-serif; color: #1c2229; background: linear-gradient(#96a6b8, #dfe7ee 60%, #f6f9fb); }
+    .logo { width: 220px; height: auto; margin-bottom: 26px; }
+    form { width: min(340px, calc(100vw - 48px)); display: grid; justify-items: center; }
+    .seal { width: 210px; margin-bottom: -5px; }
+    input, button { width: 100%; font: inherit; border: 0; }
+    input { padding: 14px 18px; border-radius: 18px 12px 16px 11px; background: #fff; color: inherit; box-shadow: 0 0 0 1px #c0ccd6, 0 8px 20px -12px #1c222988; }
+    button { margin-top: 10px; padding: 12px; border-radius: 12px 17px 11px 16px; background: #c4160e; color: #fff; font-weight: 650; }
+    button:hover { background: #a5110a; }
+    :focus-visible { outline: 2px solid #c4160e; outline-offset: 2px; }
+    p { min-height: 24px; margin: 12px 0 0; font-weight: 550; text-align: center; color: #a5110a; }
+  </style>
+</head>
+<body>
+  <img class="logo" src="/img/logo.png" alt="bleood">
+  <form method="post" action="/login">
+    <img class="seal" src="/img/seal.webp" alt="">
+    <input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required autofocus>
+    <button>Come in</button>
+    <p role="alert">{{message}}</p>
+  </form>
+</body>
+</html>

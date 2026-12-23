@@ -50,7 +50,12 @@ async function start() {
         : "The browser needs HTTPS, or localhost, to run its proxy."
     );
   }
-  await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+  try {
+    await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+  } catch (cause) {
+    // Browsers built into other apps often refuse service workers, and their own error doesn't say so.
+    throw new Error("This browser blocked the part of bleood that loads websites. Open bleood in Firefox, Chrome or Safari instead.", { cause });
+  }
   const [reg, transport] = await Promise.all([
     navigator.serviceWorker.ready,
     makeTransport(settings.get("transport")),

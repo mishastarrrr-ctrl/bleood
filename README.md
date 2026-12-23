@@ -18,18 +18,41 @@ Then open <http://localhost:4040>. Set `PORT` to use another port.
 
 ## Put it online
 
-It needs a host that runs Node and allows WebSockets (a VPS, Railway, Render, Fly). Static hosts such as
-GitHub Pages can't run the tunnel. Two rules:
+The free way is to run it on your own computer behind a
+[Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+Install the tunnel app once:
 
-- Serve it over **HTTPS**. Service workers, which Scramjet needs, only run on HTTPS or localhost.
-- Set `HOST=0.0.0.0`. By default the server only answers this machine, because anyone who can open the site
-  can browse through your connection. Put a login in front of it if it isn't meant for everyone.
+```bash
+brew install cloudflared
+```
+
+Then, whenever you want bleood online:
+
+```bash
+npm run share
+```
+
+It asks you to pick a password, then prints a public link. Everyone who has the password browses through your
+internet connection, so only give it to people you trust. The link changes each time, and works only while
+the command is running and your computer is awake. Press Ctrl+C to go offline.
+
+(Cloudflare's own `--allowed-mail` lock isn't used because it
+[signs people out within seconds](https://github.com/cloudflare/cloudflared/issues/1752).)
+
+If you use a server instead:
+
+- Read the host's rules first. Many ban proxies, including Railway and Koyeb.
+- It has to run Node, allow WebSockets and serve over **HTTPS**, which Scramjet's service worker needs.
+  Static hosts such as GitHub Pages can't run the tunnel.
+- Set `HOST=0.0.0.0`, and set `PASSWORD` so strangers can't use it.
 
 ## How it fits together
 
 | Where | What |
 | --- | --- |
 | `server.js` | Static files, plus the Wisp WebSocket tunnel at `/wisp/` |
+| `gate.js` | The password page, on only when `PASSWORD` is set |
+| `share.js` | `npm run share` |
 | `public/sw.js` | Service worker that hands proxied requests to Scramjet |
 | `public/js/proxy.js` | Starts Scramjet and its transport |
 | `public/js/apps/browser.js` | Floe: tabs, history, address bar, popups |
