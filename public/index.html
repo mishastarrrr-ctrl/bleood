@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>bleood</title>
+  <meta name="description" content="A seal-powered operating system that lives in a browser tab.">
+  <meta name="theme-color" content="#97a7b8">
+  <link rel="icon" type="image/png" href="/img/icon.png">
+  <link rel="preload" as="image" href="/img/ice.webp">
+  <link rel="preload" as="image" href="/img/seal.webp">
+  <link rel="stylesheet" href="/css/os.css">
+  <link rel="stylesheet" href="/css/apps.css">
+</head>
+<body>
+  <div id="desktop">
+    <div class="scene" aria-hidden="true">
+      <img class="scene-ice" src="/img/ice.webp" alt="">
+      <div class="scene-tint"></div>
+      <div id="clock"></div>
+      <img class="scene-seal" src="/img/seal.webp" alt="">
+    </div>
+    <div id="icons"></div>
+  </div>
+
+  <header id="bar">
+    <button id="logo" aria-label="Open the bleood launcher" aria-haspopup="dialog"><img src="/img/logo.png" alt="bleood" width="135" height="40"></button>
+    <span id="bar-app"></span>
+    <span class="grow"></span>
+    <button id="net" data-state="wait"><i></i><span>Connecting</span></button>
+    <button id="mode" aria-label="Switch between day and night"></button>
+    <time id="bar-time"></time>
+  </header>
+
+  <nav id="dock" aria-label="Apps"></nav>
+  <main id="windows"></main>
+  <div id="snap" hidden></div>
+  <div id="overlay"></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <div id="boot">
+    <img src="/img/logo.png" alt="bleood" width="294" height="87">
+    <div class="rope"><i></i></div>
+  </div>
+
+  <noscript>bleood needs JavaScript to run.</noscript>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
