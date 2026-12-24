@@ -64,13 +64,42 @@ tunnel.on("exit", (code) => {
   stop(code || 0);
 });
 
+// Cloudflare can take minutes to publish a new address. Opening it too early makes the browser remember
+// it as missing, so ask a public lookup service instead and only show the link once it exists.
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function published(url) {
+  const ask = `https://cloudflare-dns.com/dns-query?type=A&name=${new URL(url).host}`;
+  const began = Date.now();
+  let told = false;
+  let failures = 0;
+  while (!stopping) {
+    try {
+      const res = await fetch(ask, { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(5000) });
+      const { Status, Answer } = await res.json();
+      if (Status === 0 && Answer?.length) return true;
+      failures = 0;
+    } catch {
+      if (++failures === 5) return false; // the lookup service is blocked here, so there's no way to tell
+    }
+    if (!told && Date.now() - began > 10_000) {
+      told = true;
+      console.log("Cloudflare is still setting up the address. This can take several minutes; the link shows here when it works.");
+    }
+    await wait(3000);
+  }
+  return false;
+}
+
 let log = "";
 let shown = false;
 console.log("Opening the tunnel...");
-tunnel.stderr.on("data", (chunk) => {
+tunnel.stderr.on("data", async (chunk) => {
   log = (log + chunk).slice(-8000);
   const url = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(log)?.[0];
   if (shown || !url || !log.includes("Registered tunnel connection")) return;
   shown = true;
+  const works = await published(url);
+  if (stopping) return;
+  if (!works) console.log("\nCouldn't check the link. If it doesn't open, wait a few minutes and try again.");
   console.log(`\nbleood is online:\n\n  ${url}\n\nVisitors need your password. Press Ctrl+C to take it offline.`);
 });

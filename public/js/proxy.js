@@ -59,7 +59,8 @@ async function start() {
       throw new Error("This copy of bleood is online without its server, so it can't load websites. Everything else works.", { cause });
     }
     // Browsers built into other apps often refuse service workers, and their own error doesn't say so.
-    throw new Error("This browser blocked the part of bleood that loads websites. Open bleood in Firefox, Chrome or Safari instead.", { cause });
+    const where = / Claude\//.test(navigator.userAgent) ? "Claude's built-in browser" : "This browser";
+    throw new Error(`${where} blocked the part of bleood that loads websites. Copy this page's link and open it in your normal browser, like Chrome, Dia or Safari.`, { cause });
   }
   const [reg, transport] = await Promise.all([
     navigator.serviceWorker.ready,
