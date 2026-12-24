@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const COOKIE = "bleood_session";
 const DAYS = 7;
+const GAME_HOURS = 24;
 const WINDOW = 10 * 60 * 1000;
 const TRIES_EACH = 8; // wrong guesses per visitor per window
 const TRIES_ALL = 100; // and for everyone together, in case someone guesses from many addresses
@@ -21,13 +22,31 @@ export function makeGate(password, sameOrigin) {
   const sign = (text) => createHmac("sha256", secret).update(text).digest("base64url");
   let misses = [];
 
-  function signedIn(req) {
-    const raw = (req.headers.cookie || "").split(/;\s*/).find((c) => c.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1);
-    const [expires, mark] = (raw || "").split(".");
+  /** Is this "expires.signature" one of ours, made for this purpose, and still good? */
+  function valid(pass, purpose = "") {
+    const [expires, mark] = (pass || "").split(".");
     if (!mark || !(Number(expires) > Date.now())) return false;
     const a = Buffer.from(mark);
-    const b = Buffer.from(sign(expires));
+    const b = Buffer.from(sign(purpose + expires));
     return a.length === b.length && timingSafeEqual(a, b);
+  }
+  const signedIn = (req) =>
+    valid((req.headers.cookie || "").split(/;\s*/).find((c) => c.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1));
+
+  // Games run without an origin, so browsers leave the cookie off everything they load. A signed-in page
+  // gets a pass to put in the address instead. It only opens files in public/games, and it runs out.
+  const GAMES = "/games/~";
+  function gamesBase() {
+    const expires = String(Date.now() + GAME_HOURS * 36e5);
+    return `${GAMES}${expires}.${sign("games:" + expires)}/`;
+  }
+  function gamePass(req, path) {
+    if (!path.startsWith(GAMES)) return false;
+    const end = path.indexOf("/", GAMES.length);
+    if (end < 0 || !valid(path.slice(GAMES.length, end), "games:")) return false;
+    req.url = "/games" + path.slice(end);
+    req.gamesOnly = true; // server.js refuses anything that turns out to be elsewhere
+    return true;
   }
 
   // The tunnel is the only way in from outside, and Cloudflare sets this header itself.
@@ -70,11 +89,12 @@ export function makeGate(password, sameOrigin) {
 
   return {
     signedIn,
+    gamesBase,
     /** Deals with the request and returns true, or returns false to let it through. */
     async handle(req, res) {
       const path = req.url.split("?")[0];
       if (path === "/login" && req.method === "POST") return await login(req, res), true;
-      if (signedIn(req) || OPEN.has(path)) return false;
+      if (gamePass(req, path) || signedIn(req) || OPEN.has(path)) return false;
       if ((req.headers.accept || "").includes("text/html")) await show(res, 401);
       else res.writeHead(401, { "Content-Type": "text/plain", "Cache-Control": "no-store" }).end("Sign in first.");
       return true;

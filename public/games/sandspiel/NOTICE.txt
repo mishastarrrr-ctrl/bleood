@@ -1,0 +1,27 @@
+sandspiel by Max Bittker. MIT License, see LICENSE.
+Source: https://github.com/MaxBittker/sandspiel/tree/9936e06b07a583aedfba9589c0cead2917f405fb
+The simulation (src/pkg/sandtable.wasm), its glue code and the prepared shaders come from the author's own build:
+https://github.com/MaxBittker/sandspiel/tree/24a63c60428cae13714946118f025d5d1484b344
+
+Changed for bleood on 24 December 2026. src/ holds the changed source. To rebuild sandspiel.js, run npm install and npm run build there.
+- Everything is one script with the wasm inside it, so nothing is fetched.
+- Left out uploading, browsing, voting, sign-in, ads, analytics, error reporting, the service worker, the benchmark and the hidden settings panel.
+- Left out the custom fonts. System monospace is used instead.
+- Reset happens straight away, because the browser blocks the confirm box here. The undo button brings the drawing back.
+- Info opens over the game, without outside links.
+
+Also inside sandspiel.js, all under the MIT License below:
+- WebGL Fluid Simulation, Copyright (c) 2017 Pavel Dobryakov
+- webgl-noise, Copyright (C) 2011 Ashima Arts
+- glsl-hsv2rgb by Hugh Kennedy, glsl-random by Matt DesLauriers
+- React, ReactDOM and Scheduler, Copyright (c) Facebook, Inc. and its affiliates
+- object-assign, Copyright (c) Sindre Sorhus
+- regl, Copyright (c) 2016 Mikola Lysenko
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

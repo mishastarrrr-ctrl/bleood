@@ -28,7 +28,7 @@ There is no build step, linter or test suite: `public/` is served as written. Ch
 Plain ES modules, no framework. `util.js` is the base everything uses:
 
 - `h("button.big", { onclick }, ...kids)` builds elements. `toast`, `menu` and `ask` replace native alerts, menus and prompts.
-- `emit`/`on` is the event bus that ties modules together: `settings`, `fs`, `net`, `library`, `favicon`, `player`, `windows`, `session`, `unsaved`. `on` returns its unsubscribe function; call it when a window closes.
+- `emit`/`on` is the event bus that ties modules together: `settings`, `fs`, `net`, `library`, `favicon`, `player`, `windows`, `session`, `unsaved`, `games`. `on` returns its unsubscribe function; call it when a window closes.
 - `store` is localStorage under `bleood:`. New settings need a default in `DEFAULTS`.
 
 **Storage is shared with proxied sites**, because they run on bleood's own origin. "Clear browsing data" deletes every localStorage key without the `bleood:` prefix and every IndexedDB database whose name doesn't start with `bleood` or `__scramjet`. Always go through `store` or `fs.js`.
@@ -45,6 +45,16 @@ Two optional hooks on the window:
 
 - `win.keep()` returns the `args` that reopen it after a refresh. Emit `session` when that state changes, or it won't be saved until something else triggers a save.
 - `win.again(args)` handles a launch while a single-window app is already open.
+
+### Games
+
+`games.js` holds the library (`public/games/games.json` plus bleood's own games in `OWN`), favourites and recents. `apps/games.js` is the front page and `apps/game.js` (hidden app `game`) is the window one game runs in. To add a game, put it in `public/games/<id>/` with an entry in `games.json`, and load `../saves.js` before its own scripts.
+
+- Games are third-party code, so they must never get bleood's origin. The frame has no `allow-same-origin`, and `server.js` sends the same sandbox as a CSP header on everything in `public/games`, so opening a game directly is no way around it. Keep the two in step.
+- A page without an origin has no localStorage. `saves.js` stands in for it: bleood hands saves over in the frame's `name`, and the game posts `bleood-game-save` messages back. They're stored under `game-saves:<id>`. Only messages whose `source` is that window's own frame count, never the id alone, or one game could forge another's saves. Closing hides the window at once, then asks the game for its last save and waits up to half a second (`win.parting`).
+- Such a page doesn't send the password cookie either. `/games-base` gives signed-in pages an address with an expiring pass in it (`gamesBase` in `gate.js`) that opens only `public/games`. Games must therefore use relative paths.
+- Clicks and keys inside a game never reach bleood. A clear layer covers any game that isn't in front, so the first click raises it.
+- `dock: "games"` in `APPS` files game windows under the Games icon, and `slot` in `openWindow` gives each its own remembered size.
 
 ### Floe and Scramjet
 

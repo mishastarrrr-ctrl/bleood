@@ -1,0 +1,12 @@
+BlackJack by Synic-dx (Shinjan Garain). GNU General Public License version 2, see LICENSE.
+Source: https://github.com/Synic-dx/blackJack/tree/9f0622d55fd117c3f013cc7f2b0568e41723768a
+The files here are the source for this copy. Nothing is compiled, and this copy stays under the GPL.
+
+Changed for bleood on 24 December 2026:
+- blackJack.html is now index.html, and it loads ../saves.js.
+- Left out the sounds, because nothing says where they came from, and the logo.
+- Google Fonts are not loaded. System fonts are used instead.
+- Links to other sites are plain text or gone.
+- Messages show above the buttons instead of in alert boxes, which the browser blocks here.
+- The round ends when the dealer reaches 21 or goes over. Before, play carried on and could pay out twice.
+- The buttons no longer slide under the footer in a small window.

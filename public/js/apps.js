@@ -11,12 +11,17 @@ export const APPS = [
   { id: "music", name: "Music", about: "Your songs, and sounds to think to" },
   { id: "paint", name: "Paint", about: "Draw something" },
   { id: "calc", name: "Calculator", about: "Sums" },
+  { id: "games", name: "Games", about: "Something to do on the ice" },
   { id: "fish", name: "Fish Run", about: "Feed the seal" },
   { id: "thinice", name: "Thin Ice", about: "Minesweeper on a frozen sea" },
   { id: "settings", name: "Settings", about: "Look, browser, storage" },
   { id: "viewer", name: "Viewer", about: "Pictures, video, documents", many: true, hidden: true },
+  { id: "game", name: "Games", about: "One game, in its own window", many: true, hidden: true, dock: "games" },
 ];
 export const appById = (id) => APPS.find((a) => a.id === id);
+
+/** The dock icon an app's windows belong to. */
+export const dockApp = (id) => appById(id)?.dock ?? id;
 
 /** Start an app, or bring its window forward if it only allows one. */
 export async function launch(id, args = {}) {

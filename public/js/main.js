@@ -1,6 +1,6 @@
 import { h, on, settings, menu, toast, ask, isSmall, bus, calm } from "./util.js";
 import { icon, glyph, fileIcon } from "./icons.js";
-import { APPS, appById, launch, toggle, openPath, openUrl } from "./apps.js";
+import { APPS, appById, dockApp, launch, toggle, openPath, openUrl } from "./apps.js";
 import { windows, focusedWindow, blurWindows } from "./wm.js";
 import { connect, net } from "./proxy.js";
 import { applyLook } from "./look.js";
@@ -10,6 +10,7 @@ import { overview } from "./overview.js";
 import { reopen } from "./session.js";
 import { DRAG, takesFiles } from "./dnd.js";
 import { closePanel } from "./panel.js";
+import { games, loadGames, playGame, coverOf } from "./games.js";
 import "./keys.js";
 import "./install.js";
 import { toUrl } from "./web.js";
@@ -46,9 +47,9 @@ function buildDock() {
       onclick: () => toggle(app.id),
       oncontextmenu: (e) => {
         e.preventDefault();
-        const open = windows().filter((w) => w.app === app.id);
+        const open = windows().filter((w) => dockApp(w.app) === app.id);
         menu(e.clientX, e.clientY, [
-          ...(app.many || !open.length ? [{ label: `New ${app.name} window`, run: () => launch(app.id) }] : []),
+          ...(app.many || !open.some((w) => w.app === app.id) ? [{ label: `New ${app.name} window`, run: () => launch(app.id) }] : []),
           ...open.map((w) => ({ label: `Show ${w.title || app.name}`, run: () => w.focus() })),
           ...(open.length ? ["-", { label: open.length > 1 ? "Close all" : "Close", danger: true, run: () => open.forEach((w) => w.close()) }] : []),
         ]);
@@ -58,9 +59,9 @@ function buildDock() {
 bus.addEventListener("windows", () => {
   const current = focusedWindow();
   for (const button of $("dock").children) {
-    const mine = windows().filter((w) => w.app === button.dataset.app);
+    const mine = windows().filter((w) => dockApp(w.app) === button.dataset.app);
     button.classList.toggle("open", mine.length > 0);
-    button.classList.toggle("here", current?.app === button.dataset.app);
+    button.classList.toggle("here", !!current && dockApp(current.app) === button.dataset.app);
   }
   $("bar-app").textContent = current ? appById(current.app).name : "";
 });
@@ -198,7 +199,7 @@ function openLauncher() {
 
   const row = (art, title, sub, run) => {
     const button = h("button.launch-row", { onclick: () => { closeLauncher(); run(); } },
-      h("span.art", { html: art }), h("span.launch-text", h("b", title), sub && h("small", sub)));
+      typeof art === "string" ? h("span.art", { html: art }) : h("span.art", art), h("span.launch-text", h("b", title), sub && h("small", sub)));
     button.onpointermove = () => mark(rows.indexOf(button));
     return button;
   };
@@ -212,6 +213,8 @@ function openLauncher() {
     const hit = (text) => text.toLowerCase().includes(q.toLowerCase());
     rows = APPS.filter((a) => !a.hidden).filter((a) => !q || hit(a.name) || hit(a.about)).map((a) => row(icon(a.id, 36), a.name, a.about, () => launch(a.id)));
     if (q) {
+      rows.push(...games().filter((g) => !g.app && (hit(g.name) || hit(g.about))).slice(0, 5)
+        .map((g) => row(coverOf(g, 36), g.name, g.about || "Game", () => playGame(g))));
       rows.push(...fs.allFiles().filter((p) => hit(fs.base(p))).slice(0, 5)
         .map((p) => row(fileIcon(p, 36), fs.base(p), fs.parent(p), () => openPath(p))));
       const url = toUrl(q);
@@ -238,6 +241,8 @@ function openLauncher() {
   $("logo").setAttribute("aria-expanded", "true");
   draw();
   input.focus();
+  const mine = launcher;
+  loadGames().then(() => launcher === mine && input.value.trim() && draw());
 }
 $("logo").onclick = openLauncher;
 addEventListener("pointerdown", (e) => {

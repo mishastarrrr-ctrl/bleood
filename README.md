@@ -22,6 +22,9 @@ Then open <http://localhost:4040>. Set `PORT` to use another port.
   downloads that land in Files, find in page, search suggestions, per-site zoom, and pop-out video where your
   browser allows it. The shield blocks known ad and tracker servers, so YouTube's own ads still play.
 - **Files** for any kind of file, with a Trash. Drag files in from your computer.
+- **Games**: a front page with a different big pick each time, search, favourites and what you played lately. Each game
+  opens in its own window, and most keep your progress. They are openly licensed games from their original makers;
+  the info button on each one says who made it and on what terms. The gn-math tile is only a link to another website.
 - **Music** with a dreadlock visualiser and background sounds, **Viewer** for pictures, videos and PDFs,
   **Thin Ice** (minesweeper), and Notes, Paint, Terminal, Calculator and the fish game.
 - Windows and tabs come back after a refresh.
@@ -69,7 +72,7 @@ If you use a server instead:
 | Where | What |
 | --- | --- |
 | `server.js` | Static files, plus the Wisp WebSocket tunnel at `/wisp/` |
-| `gate.js` | The password page, on only when `PASSWORD` is set |
+| `gate.js` | The password page, on only when `PASSWORD` is set, and the passes that let games load behind it |
 | `share.js` | `npm run share` |
 | `public/sw.js` | Service worker that hands proxied requests to Scramjet |
 | `public/js/proxy.js` | Starts Scramjet and its transport |
@@ -80,6 +83,8 @@ If you use a server instead:
 | `public/js/session.js`, `backup.js` | Bringing windows back after a refresh, and `.bleood` files |
 | `public/js/look.js`, `weather.js` | Scenes, colours and snow |
 | `public/js/panel.js`, `overview.js`, `keys.js` | Panel under the clock, all-windows view, shortcuts |
+| `public/js/games.js`, `apps/games.js`, `apps/game.js` | Games: the library, the front page, and the window a game runs in |
+| `public/games/` | The games themselves, listed in `games.json` |
 | `public/js/player.js` | Everything that makes sound |
 | `public/js/apps.js` | App list. Add an entry and a file in `js/apps/` to make a new app |
 
@@ -88,4 +93,6 @@ If you use a server instead:
 - Files, bookmarks and history stay in the visitor's browser.
 - Proxied sites share an origin with bleood. Scramjet sandboxes them, but it is experimental, so don't treat
   it as a security boundary for important accounts.
+- Games run in a sealed frame: they can't see bleood's files, settings or history. Their saves are kept with bleood's
+  own data, so a `.bleood` file includes them.
 - Scramjet and its transports are AGPL-3.0. If you host a modified version publicly, read what that asks of you.

@@ -1,0 +1,11 @@
+BreakLock by maxwellito. MIT License, see LICENSE.
+Copied from the author's own build: https://github.com/maxwellito/breaklock/tree/8318e0ae07c2bc3608fd388bccf7c982e29d0370
+The source it was built from: https://github.com/maxwellito/breaklock/tree/8dedd3baccc051928b09605db5cb8dae3702d2f3
+
+Changed for bleood on 24 December 2026:
+- Loads ../saves.js.
+- English only. Left out the service worker, web app manifest, start-up images and language redirect.
+- The language, share and feedback buttons are hidden, and links to other sites are plain text.
+- The font path is relative.
+
+The font is Roboto Mono by Google, Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

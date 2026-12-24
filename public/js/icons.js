@@ -20,6 +20,7 @@ const ICONS = {
   settings: [3, "#a9b8c5", "#1c2229", `<g ${line}><path d="M13.5 18h9M31 18h3.5M13.5 30h3M25 30h9.5"/><circle cx="26.7" cy="18" r="3.4"/><circle cx="20.7" cy="30" r="3.4"/></g>`],
   music: [1, "#54323f", "#ff6a5e", `<g ${line}><path d="M19 31V16.5l13-2.6V28"/></g><ellipse cx="16.2" cy="31.2" rx="3.7" ry="3.1" fill="currentColor"/><ellipse cx="29.2" cy="28.4" rx="3.7" ry="3.1" fill="currentColor"/>`],
   thinice: [3, "#cfe6ee", "#1d5f74", `<path d="M20 12.5v20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="m21 13 12.5 4.8L21 23.5Z" fill="#c4160e"/><path d="M12 34.5c3-2.4 6-2.4 9 0s6 2.4 9 0 4.5-2.2 6-1.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`],
+  games: [2, "#8fd6d5", "#1c2229", `<path fill="currentColor" d="M10.5 36.8c1-1.7 2.6-2.4 4.6-2.2 2.2-1.5 4.1-4 5.2-7.6 1-3.5 1.7-7.1 5.2-8.4 2.2-.8 4.4-.3 6 .8l3.3.9c1 .3 1 1.6.1 2l-3.6 1.6c.8 3 .7 6-.5 8.7l3.6 3.6c.7.8.1 1.9-.9 1.8l-5.5-.7c-3.3 1.5-9.3 1.6-13.3.6-1.5.9-2.8 1.2-4.1.7-.6-.2-.6-1.1-.1-1.8Z"/><circle cx="28.3" cy="20.9" r="1.1" fill="#8fd6d5"/><circle cx="34.8" cy="14.3" r="4.8" fill="#c4160e"/><path d="M31.2 13c2.4.9 4.8.9 7.2 0" fill="none" stroke="#fff" stroke-width="1.5"/>`],
   viewer: [0, "#5b93a8", "#fff", `<circle cx="18" cy="18.5" r="3" fill="currentColor"/><path fill="currentColor" d="m11.5 34 8-9.5 5 5 5-7 7.5 11.5Z"/>`],
   trash: [2, "#8b9aa8", "#fff", `<g ${line}><path d="M14.5 17.5h19M20.5 17.5v-3h7v3M17 17.5l1.2 17h11.6l1.2-17M22 22.5v7M26 22.5v7"/></g>`],
   audio: [1, "#8d6f7c", "#fff", `<g ${line}><path d="M20 31V17l11-2.4v13.8"/></g><circle cx="17" cy="31" r="3.2" fill="currentColor"/><circle cx="28" cy="28.6" r="3.2" fill="currentColor"/>`],
@@ -31,6 +32,8 @@ const ICONS = {
   file: [2, "#c3d2de", "#34424f", `<g ${line} opacity=".8"><path d="M15.5 18h17M15.5 24h17M15.5 30h9"/></g>`],
   image: [0, "#7ba39b", "#fff", `<circle cx="18" cy="18.5" r="3" fill="currentColor"/><path fill="currentColor" d="m11.5 34 8-9.5 5 5 5-7 7.5 11.5Z"/>`],
 };
+
+ICONS.game = ICONS.games;
 
 export function icon(name, size = 44) {
   const [chunk, bg, fg, glyph] = ICONS[name] || ICONS.file;
@@ -76,5 +79,8 @@ export const glyph = {
   quiet: g("M2.8 6.3v3.4h2.3l3.2 2.7V3.6L5.1 6.3ZM11 6.3l3 3.4M14 6.3l-3 3.4"),
   shield: g("M8 1.9 13 3.7v4c0 3-2 5.2-5 6.4-3-1.2-5-3.4-5-6.4v-4Z"),
   down: g("M8 2.8v7M4.7 6.9 8 10.2l3.3-3.3M3.2 13.2h9.6"),
+  out: g("M9.5 3h3.5v3.5M12.8 3.2 7.5 8.5M6.5 4H3.2v8.8H12V9.5"),
+  full: g("M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"),
+  info: g("M8 7.3v3.9", '<circle cx="8" cy="8" r="5.7"/><circle cx="8" cy="4.9" r=".9" fill="currentColor" stroke="none"/>'),
   search: g("m10.7 10.7 3 3", '<circle cx="7" cy="7" r="4.3"/>'),
 };

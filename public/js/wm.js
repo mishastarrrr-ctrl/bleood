@@ -1,6 +1,7 @@
 // Window manager: open, move, resize, snap, stack.
 import { h, clamp, store, isSmall, emit, closeMenus, calm } from "./util.js";
 import { glyph } from "./icons.js";
+import { dockApp } from "./apps.js";
 
 const layer = document.getElementById("windows");
 const snapGhost = document.getElementById("snap");
@@ -23,8 +24,8 @@ function area() {
 }
 
 class Win {
-  constructor({ app, title, w = 720, h: height = 480, minW = 300, minH = 200, content, header, className = "" }) {
-    Object.assign(this, { app, title, minW, minH, max: false, minimized: false, snap: null });
+  constructor({ app, slot = app, title, w = 720, h: height = 480, minW = 300, minH = 200, content, header, className = "" }) {
+    Object.assign(this, { app, slot, title, minW, minH, max: false, minimized: false, snap: null });
     this.listeners = { close: [], focus: [], resize: [] };
 
     this.titleEl = h("span.win-title", title);
@@ -40,7 +41,7 @@ class Win {
     if (className) this.el.classList.add(className);
 
     const a = area();
-    const saved = store.get("geometry", {})[app];
+    const saved = store.get("geometry", {})[slot]; // slot: whose size to remember, when one app opens many different things
     const width = Math.min(saved?.w ?? w, a.w - 16);
     const tall = Math.min(saved?.h ?? height, a.h - 16);
     const step = (wins.length % 6) * 26;
@@ -116,7 +117,7 @@ class Win {
 
   /** Shrink into the dock, or grow back out of it. Returns how long that takes. */
   fly(away) {
-    const dock = document.querySelector(`#dock [data-app="${this.app}"]`);
+    const dock = document.querySelector(`#dock [data-app="${dockApp(this.app)}"]`);
     if (!dock || calm() || document.hidden) return 0;
     const a = this.el.getBoundingClientRect();
     const b = dock.getBoundingClientRect();
@@ -165,8 +166,13 @@ class Win {
   }
 
   close() {
+    if (!wins.includes(this)) return;
     this.fire("close");
-    this.el.remove();
+    // win.parting: something inside needs a moment to finish. The window is gone from view either way.
+    if (this.parting) {
+      this.el.hidden = true;
+      this.parting.finally(() => this.el.remove());
+    } else this.el.remove();
     wins.splice(wins.indexOf(this), 1);
     if (focused === this) {
       focused = null;
@@ -176,7 +182,7 @@ class Win {
   }
 
   remember() {
-    store.set("geometry", { ...store.get("geometry", {}), [this.app]: { w: this.rect.w, h: this.rect.h } });
+    store.set("geometry", { ...store.get("geometry", {}), [this.slot]: { w: this.rect.w, h: this.rect.h } });
   }
 
   startMove(e) {

@@ -30,17 +30,20 @@ export const store = {
       return fallback;
     }
   },
+  /** Returns false when there was no room. */
   set(key, value) {
     try {
       localStorage.setItem(PREFIX + key, JSON.stringify(value));
+      return true;
     } catch (err) {
       console.warn("bleood: could not save", key, err);
+      return false;
     }
   },
   owns: (rawKey) => rawKey.startsWith(PREFIX),
 };
 
-/** OS-wide events: "settings", "fs", "net", "library". */
+/** OS-wide events: "settings", "fs", "net", "library", "games". */
 export const bus = new EventTarget();
 export const emit = (name, detail) => bus.dispatchEvent(new CustomEvent(name, { detail }));
 /** Subscribe; returns the unsubscribe function. */

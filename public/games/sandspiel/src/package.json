@@ -1,0 +1,16 @@
+{
+  "name": "sandspiel-bleood",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "react": "16.14.0",
+    "react-dom": "16.14.0",
+    "regl": "1.7.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  },
+  "scripts": {
+    "build": "esbuild js/bootstrap.js --bundle --format=iife --target=es2020 --loader:.glsl=text --loader:.wasm=binary --loader:.js=jsx --define:process.env.NODE_ENV='\"production\"' --legal-comments=inline --outfile=../sandspiel.js"
+  }
+}

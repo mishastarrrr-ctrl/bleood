@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Modified for bleood on 24 December 2026. See NOTICE.txt. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Browser-based side-scrolling video game with the matter.js physics engine.">
+    <meta name="author" content="Ross Landgreen">
+    <meta property="og:description" content="Browser-based side-scrolling video game with the matter.js physics engine.">
+    <meta property="og:title" content="n-gon">
+    <meta name="twitter:title" content="n-gon">
+    <meta name="twitter:description" content="Browser-based side-scrolling video game with the matter.js physics engine.">
+    <!-- <meta http-equiv="refresh" content="0; url=https://landgreen.github.io/n-gon/"> -->
+    <title>n-gon</title>
+    <script src="../saves.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel='shortcut icon' href='favicon.ico' type='image/x-icon' />
+</head>
+
+<body>
+    <div id='guns'></div>
+    <div id='field'></div>
+    <div id='right-HUD-constraint'></div>
+    <div id='right-HUD'></div>
+    <div id="text-log"></div>
+    <div id="fade-out"></div>
+    <div id="health-bg"></div>
+    <div id="health"></div>
+    <div id="defense-bar"></div>
+    <div id="dmg"></div>
+    <div id='construct'></div>
+    <div id="level-editor-left" class="le-panel"></div>
+    <div id="level-editor-right" class="le-panel"></div>
+    <div id="level-editor-status" class="le-status"></div>
+    <div id="level-editor-hint" class="le-hint"></div>
+    <div id="level-editor-stop-hint" class="le-hint le-stop-hint"></div>
+    <div id="level-editor-code" class="le-panel">
+        <div class="le-row"><span class="le-name" data-code-name></span><button class="le-button" data-command="importText" hidden>import</button><span class="le-fill"></span><span class="le-segment"><button class="le-button" data-command="codeNext" hidden title="go to the next place its code is">next part</button></span><span class="le-segment"><button class="le-button" data-command="copyPanel">copy</button><button class="le-button" data-command="downloadPanel" title="save it as a .js file">download</button><button class="le-button" data-command="applyCode" hidden>apply</button><button class="le-button" data-command="importBack" hidden title="back to the import box">back</button><button class="le-button" data-command="importNoCode" hidden title="the map, blocks, mobs, power ups, and elements with their settings, none of its javascript runs">import without code</button><button class="le-button" data-command="importRun" hidden title="only for code from people you trust">run it</button><button class="le-button" data-command="closeCode" title="close">×</button></span></div>
+        <div class="le-panel-box"><pre class="le-panel-colors" aria-hidden="true"></pre><textarea readonly spellcheck="false" wrap="off"></textarea></div>
+        <input type="file" id="level-editor-import-file" accept=".js,.txt,.json,text/plain,text/javascript,application/json" hidden>
+        <div class="le-report" hidden></div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div id="choose-grid"></div>
+    <div id="experiment-grid"></div>
+    <div style="position: absolute; top:0;left:0;">
+        <div id="pause-grid-left" class="pause-grid"></div>
+    </div>
+    <div style="position: absolute; top:0;right:0;">
+        <div id="pause-grid-right" class="pause-grid"></div>
+    </div>
+    <!-- the title page buttons, stacked from the bottom right corner in index.html's order, narrowest on top, hidden ones take no space -->
+    <div id="splash-buttons">
+        <button type="button" class="SVG-button SVG-button-splash" id="start-button" onclick="simulation.startGame()">start</button>
+        <button type="button" class="SVG-button SVG-button-splash" id="level-editor-splash-button" title="level editor" onclick="levelEditor.open()">editor</button>
+        <button type="button" class="SVG-button SVG-button-splash" id="tutorial-button" onclick="level.startTutorial()">tutorial</button>
+        <button type="button" class="SVG-button SVG-button-splash" id="continue-button" title="continue" onclick="saveGame.continueRun()">continue</button>
+        <button type="button" class="SVG-button SVG-button-splash" id="community-button" onclick="level.chooseCommunityTraining()">community</button>
+        <button type="button" class="SVG-button SVG-button-splash" id="experiment-button">experiment</button>
+    </div>
+
+
+    <div id='info'>
+        <div>
+            <details id='settings-details' name="front-page-group">
+                <summary>settings</summary>
+                <div class="details-div settings-code-drawer">
+                    <div class="le-code"><span class="color-symbol">{</span>
+                        <div class="le-prop"><span class="color-var" title="show in game combat text">isDamageNumbers</span><span class="color-symbol">:</span> <button type="button" id="show-num" class="le-code-bool is-on" onclick="settings.isDamageNumbers = !settings.isDamageNumbers" aria-pressed="true" title="click to toggle">true</button><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><span class="color-var" title="hide: tech, damage taken bar, in game console, final boss health bar, tech: filament, tech: pair production, duplication animation, eigen animation, lower max body caps, fewer grappling hook rope wraps, no stroke on blocks">isPerformanceMode</span><span class="color-symbol">:</span> <button type="button" id="hide-hud" class="le-code-bool" onclick="settings.isPerformanceMode = !settings.isPerformanceMode" aria-pressed="false" title="click to toggle">false</button><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><span class="color-var" title="enter fullscreen when you start a run">isAutoFullscreen</span><span class="color-symbol">:</span> <button type="button" id="auto-fullscreen" class="le-code-bool" onclick="settings.isAutoFullscreen = !settings.isAutoFullscreen" aria-pressed="false" title="click to toggle">false</button><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><span class="color-var" title="walls block your view on every level, like on subway (low performance)">isLineOfSight</span><span class="color-symbol">:</span> <button type="button" id="line-of-sight" class="le-code-bool" onclick="settings.isLineOfSight = !settings.isLineOfSight" aria-pressed="false" title="click to toggle">false</button><span class="color-symbol">,</span> <span class="le-comment">// low performance</span></div>
+                        <div class="le-prop"><button type="button" id="level-pool-button" class="le-code-call" aria-controls="level-pool" aria-expanded="false" onclick="settings.levelPool()" title="choose which levels can show up in a run">levelPool()</button><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><span class="color-var" title="set a custom seed for the next run, or leave blank for random">seed</span><span class="color-symbol">:</span> <span class="le-quote">"</span><input id="seed-input" name="seed-input" type="text" aria-label="run seed" placeholder="random" autocomplete="off" spellcheck="false" /><span class="le-quote">"</span> <span class="settings-seed-actions"><button type="button" id="seed-generate-button" class="le-code-call" onclick="settings.generate(); if (event.detail) this.blur()" title="generate a new random seed">generate()</button><button type="button" id="seed-prev-button" class="le-code-call" onclick="settings.prev(); if (event.detail) this.blur()" title="replay previous run's seed" hidden>prev()</button></span><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><button type="button" id="seed-button" class="le-code-call" aria-controls="seed-inspector" aria-expanded="false" onclick="settings.seedForecast(); if (event.detail) this.blur()" title="preview guns, fields, starting tech, levels, and bosses for this seed">seedForecast()</button><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><button type="button" class="le-code-call le-code-call-fn" onclick="settings.loadCheckpointCode(document.getElementById('import-save-text').value)" title="load the pasted checkpoint code&#10;exported checkpoints keep your build, stats, difficulty, seed, and level order from the start of a level, and can be reused even after you die or win.">loadCheckpointCode</button><span class="le-code-paren">(</span><span class="le-quote">"</span><input id="import-save-text" name="import-save-text" aria-label="checkpoint code" placeholder="paste code" autocomplete="off" spellcheck="false" onkeydown="if (event.key === 'Enter') settings.loadCheckpointCode(this.value)" /><span class="le-quote">"</span><span class="le-code-paren">)</span><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><button type="button" class="le-code-call" onclick="settings.loadCheckpointFile()" title="load a .ngon checkpoint file&#10;exported checkpoints keep your build, stats, difficulty, seed, and level order from the start of a level, and can be reused even after you die or win.">loadCheckpointFile()</button><span class="color-symbol">,</span><input type="file" id="import-save-file" accept=".ngon,.txt,text/plain" style="display: none;" onchange="saveGame.importFromFile(this)"></div>
+                        <div class="le-prop"><span class="color-var" title="use rounded corners on menus, buttons, and power ups">isRoundedCorners</span><span class="color-symbol">:</span> <button type="button" id="rounded-corners" class="le-code-bool is-on" onclick="settings.isRoundedCorners = !settings.isRoundedCorners" aria-pressed="true" title="click to toggle">true</button><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><span class="color-var" title="hue (0–360) for menus, title page, and level editor — double-click slider to reset">uiHue</span><span class="color-symbol">:</span> <input id="ui-hue-slider" class="settings-theme-slider settings-hue-slider" type="range" min="0" max="360" step="1" value="230" aria-label="UI hue" oninput="build.previewUiTheme(this.value, null)" onchange="settings.uiHue = Number(this.value)" ondblclick="settings.uiHue = build.defaultUiHue" /><span id="ui-hue-value" class="settings-theme-val">230</span><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><span class="color-var" title="saturation (0–1.5) for menus, title page, and level editor — 0 is monochrome, double-click slider to reset">uiChroma</span><span class="color-symbol">:</span> <input id="ui-chroma-slider" class="settings-theme-slider settings-chroma-slider" type="range" min="0" max="1.5" step="0.05" value="1" aria-label="UI saturation" oninput="build.previewUiTheme(null, this.value)" onchange="settings.uiChroma = Number(this.value)" ondblclick="settings.uiChroma = build.defaultUiChroma" /><span id="ui-chroma-value" class="settings-theme-val">1</span><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><button type="button" id="ui-theme-reset" class="le-code-call" onclick="settings.uiReset(); if (event.detail) this.blur()" title="restore default UI theme">uiReset()</button><span class="color-symbol">,</span></div>
+                        <div class="le-prop"><button type="button" id="splash-console-toggle" class="le-code-call" aria-controls="splash-console-wrap" aria-expanded="false" onclick="settings.console(); if (event.detail) this.blur()" title="toggle console">console()</button><span class="color-symbol">,</span></div>
+                    <span class="color-symbol">}</span></div>
+                    <div id="splash-console-wrap" hidden>
+                        <div id="splash-console-log-box"><div id="splash-console-log"></div></div>
+                        <div id="splash-console"><span class="color-symbol">&gt;</span><input type="text" id="splash-console-input" spellcheck="false" autocomplete="off" placeholder="console" aria-label="console"></div>
+                    </div>
+                
+                </div>
+            </details>
+        </div>
+        <div>
+            <details id="control-details" name="front-page-group">
+                <summary>controls</summary>
+                <div class="details-div settings-code-drawer control-drawer"></div>
+            </details>
+        </div>
+        <div>
+            <details hidden id="music-details" name="front-page-group">
+                <summary>music</summary>
+                <div class="details-div text-file-drawer music-drawer">
+                    <div class="music-drawer-body">
+                        <div><strong>playlists</strong></div>
+                        <div class="text-file-list">
+                            <div><a data-music-playlist="instrumental" href="https://music.youtube.com/watch?v=lDlU08RU7Tk&amp;list=PLea2HwrA4R0E" target="_blank" rel="noopener noreferrer">instrumental</a> <span class="text-file-note">(shoegaze classical)</span></div>
+                            <div><a data-music-playlist="old-stuff" href="https://music.youtube.com/watch?v=qumO-vBey2Q&amp;list=PLbjRnln-q160" target="_blank" rel="noopener noreferrer">old stuff</a> <span class="text-file-note">(new wave indie motown)</span></div>
+                        </div>
+                        <div class="text-file-section"><strong>video game OST</strong></div>
+                        <div class="text-file-cols">
+                            <a data-music-playlist="hollow-knight" href="https://music.youtube.com/watch?v=NSlkW1fFkyo&amp;list=PLmOldskd2VbL7_t-NE9p6rEboq_v0AHko" target="_blank" rel="noopener noreferrer">Hollow Knight</a>
+                            <a data-music-playlist="silksong" href="https://music.youtube.com/watch?v=yUfD7w5y3Ug&amp;list=PLbNT78Q7M14yC4iIN4RaQqGa6q6zY6bqc" target="_blank" rel="noopener noreferrer">Silksong</a>
+                            <a data-music-playlist="animal-well" href="https://music.youtube.com/watch?v=yccb86YuwXs&amp;list=PLS7HzNXh-PwozVLyFxG3a7-0HplJwKPY2" target="_blank" rel="noopener noreferrer">Animal Well</a>
+                            <a data-music-playlist="disco-elysium" href="https://music.youtube.com/watch?v=qMUoWTEIGx4&amp;list=OLAK5uy_n_Y491JJMFBAxR3v_o5LLTgu20URfxpuw" target="_blank" rel="noopener noreferrer">Disco Elysium</a>
+                            <a data-music-playlist="undertale" href="https://music.youtube.com/watch?v=3BR7-AzE2dQ&amp;list=OLAK5uy_ljXkQlhVlWyV7BxSxMMzgOLbzYS_-JPt4" target="_blank" rel="noopener noreferrer">UNDERTALE</a>
+                            <a data-music-playlist="deltarune" href="https://music.youtube.com/watch?v=XEdoMoV4D6k&amp;list=OLAK5uy_kidGzGmzCUSJK1LAtIh7ngZwRF9MT3qjE" target="_blank" rel="noopener noreferrer">deltarune</a>
+                        </div>
+                    </div>
+                    <div class="music-service-tabs" role="group" aria-label="music service"><button type="button" class="music-service-tab is-on" data-music-service="youtube" aria-pressed="true">YouTube</button><button type="button" class="music-service-tab" data-music-service="spotify" aria-pressed="false">Spotify</button><button type="button" class="music-service-tab" data-music-service="apple" aria-pressed="false">Apple Music</button></div>
+                </div>
+            </details>
+        </div>
+        <div>
+            <details hidden id="updates" name="front-page-group">
+                <summary>updates</summary>
+                <div id="updates-div" class="details-div text-file-drawer"></div>
+            </details>
+        </div>
+        <div>
+            <details id="about-details" name="front-page-group">
+                <summary>about</summary>
+                <div class="details-div text-file-drawer about-drawer">
+                    <div>a game about self-locating uncertainty</div>
+                    <a id="github" class="about-logo" href="https://github.com/landgreen/n-gon" aria-label="github">
+                        <svg viewBox="-19 -8 40 16" xmlns="http://www.w3.org/2000/svg" stroke="#333" stroke-width="0.4">
+                            <defs>
+                                <linearGradient id="horizontalGradient" x1="-8" y1="0" x2="8" y2="0" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#e0e3e6" />
+                                    <stop offset="100%" stop-color="#fff" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="0" cy="0" r="7" fill="url(#horizontalGradient)" />
+                            <circle cx="4" cy="0" r="1.1" fill="none" />
+                            <path d="M5.3 0 h1.7" stroke="#1B1F23" />
+                        </svg>
+                    </a>
+                    <p>I wrote n-gon in JavaScript, CSS, and HTML using the matter.js 2-D physics library. The code is free and open source on <a href="https://github.com/landgreen/n-gon">GitHub</a>. This is just my hobby project, but I try to fix bugs when <a href="https://github.com/landgreen/n-gon/issues">reported</a>.</p>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <svg id='splash' class="intro ui" viewBox="0 0 800 800" onclick="simulation.startGame()">
+        <!-- the title page player, js/title.js:
+             data-platform  a hidden map body behind it, "flat-top" follows the outline but is flat across the top
+             data-block     a logo letter's convex pieces in its own units, the letter falls when the player touches it
+             data-letter    pairs a letter's fill and outline, data-holdable lets the field pick it up
+             data-key       lights up while that control is held -->
+        <g class="fade-in" transform="translate(100,210) scale(34)" fill='#afafaf' stroke='none'>
+            <path data-letter="0" data-block="0,0 1,0 1,3.1 0,3.1 | 1,0.2 2.7,0.2 3,0.5 3,1.4 1,1.4 | 2,1.4 3,1.4 3,3.1 2,3.1" d="M0 0  h1  v0.2  h1.7  l0.3 0.3  v2.6  h-1  v-1.7  h-1  v1.7  h-1 z" />
+            <rect data-letter="1" data-holdable data-block="4,1.25 5,1.25 5,1.75 4,1.75" x="4" y="1.25" width="1" height="0.5" rx='0.03' />
+            <path data-letter="2" data-block="0,0 1,0 1.7,0.7 1.7,2.4 0,2.4 -0.7,1.7 -0.7,0.7 | 1.1,2.4 1.7,2.4 1.7,3 1.5,3.2 1.1,3.2 | -0.3,2.7 1.1,2.7 1.1,3.2 -0.3,3.2" transform="translate(6.9,0) scale(1.25)" d="M0 0  h1  l 0.7 0.7  v2.3  l-0.2 0.2 h-1.8 v-0.5 h1.4   L 1.1 2.4   h-1.1  l -0.7 -0.7  v-1  l 0.7 -0.7 Z" />
+            <path data-letter="3" data-block="0,0 1,0 1.7,0.7 1.7,1.7 1,2.4 0,2.4 -0.7,1.7 -0.7,0.7" transform="translate(10.9,0) scale(1.25)" d="M0 0  h1  l 0.7 0.7  v1  l -0.7 0.7  h-1  l -0.7 -0.7  v-1  l 0.7 -0.7 Z" />
+            <path data-letter="4" data-block="0,0 1,0 1,3.1 0,3.1 | 1,0.2 2.7,0.2 3,0.5 3,1.4 1,1.4 | 2,1.4 3,1.4 3,3.1 2,3.1" transform="translate(14,0)" d="M0 0  h1  v0.2  h1.7  l0.3 0.3  v2.6  h-1  v-1.7  h-1  v1.7  h-1 z" />
+        </g>
+        <g transform="translate(100,210) scale(34)" fill='none' stroke='#333' stroke-linejoin="round" stroke-linecap="round">
+            <path data-letter="0" class="draw-lines" d="M0 0  h1  v0.2  h1.7  l0.3 0.3  v2.6  h-1  v-1.7  h-1  v1.7  h-1 z" stroke-width='0.0875' />
+            <rect data-letter="1" class="draw-lines-dash" x="4" y="1.25" width="1" height="0.5" stroke-width='0.0875' rx='0.03' />
+            <path data-letter="2" class="draw-lines-g" transform="translate(6.9,0) scale(1.25)" d="M0 0  h1  l 0.7 0.7  v2.3  l-0.2 0.2 h-1.8 v-0.5 h1.4   L 1.1 2.4   h-1.1  l -0.7 -0.7  v-1  l 0.7 -0.7 Z" stroke-width='0.07' />
+            <path data-letter="3" class="draw-lines-o" transform="translate(10.9,0) scale(1.25)" d="M0 0  h1  l 0.7 0.7  v1  l -0.7 0.7  h-1  l -0.7 -0.7  v-1  l 0.7 -0.7 Z" stroke-width='0.07' />
+            <path data-letter="4" class="draw-lines" transform="translate(14,0)" d="M0 0  h1  v0.2  h1.7  l0.3 0.3  v2.6  h-1  v-1.7  h-1  v1.7  h-1 z" stroke-width='0.0875' />
+        </g>
+        <!-- mouse -->
+        <g class="draw-lines3" transform="translate(320,430) scale(0.28)" stroke-linecap="round" stroke-linejoin="round" stroke-width="10px" stroke="#333" fill="none">
+            <path class="fade-in" id="splash-mouse" data-platform="flat-top" stroke="none" fill="#fff" d="M827,112 h30 a140,140,0,0,1,140,140 v268 a140,140,0,0,1-140,140 h-60 a140,140,0,0,1-140-140v-268 a140,140,0,0,1,140-140h60" />
+            <path class="fade-in" data-key="fire" d="M832.41,106.64 V322 H651.57 V255 c0-82,67.5-148,150-148 Z" fill="#fff" stroke="none" />
+            <path class="fade-in" data-key="field" d="M832.41,106.64 V322 H1002.43 V255 c0-82,-67.5-148,-150-148 Z" fill="#fff" stroke="none" />
+            <path d="M827,112 h30 a140,140,0,0,1,140,140 v268 a140,140,0,0,1-140,140 h-60 a140,140,0,0,1-140-140v-268 a140,140,0,0,1,140-140h60" />
+            <path d="M657 317 h340 h-170 v-25 m0 -140 v-42 s 21 -59, -5 -59 S 807 7, 807 7" />
+            <ellipse fill="none" cx="827.57" cy="218.64" rx="29" ry="68" />
+            <ellipse fill="#fff" class="fade-in-fast" cx="827.57" cy="218.64" rx="29" ry="68" />
+        </g>
+
+        <!-- keys -->
+        <g transform="translate(105,480) scale(0.8)">
+            <!-- platforms: the top row from Q to P is one rectangle so there's no seam to walk over, A S D is under it -->
+            <rect data-platform x="0" y="0" width="370" height="60" fill="none" stroke="none" />
+            <rect data-platform x="0" y="60" width="200" height="70" fill="none" stroke="none" />
+            <!-- fade in background -->
+            <g fill='#fff' stroke='none' class="fade-in">
+                <path data-key="up" d="M70 60 h60 v-60 h-60 v60" class="draw-lines-box-2" />
+                <g>
+                    <path data-key="previousGun" d="M0 60 h60 v-60 h-60 v60" class="draw-lines-box-1" />
+                    <path data-key="nextGun" d="M140 60 h60 v-60 h-60 v60" class="draw-lines-box-3" />
+
+                    <path data-key="fullscreen" d="M240 60 h60 v-60 h-60 v60" class="draw-lines-box-2" />
+                    <path data-key="pause" d="M310 60 h60 v-60 h-60 v60" class="draw-lines-box-1" />
+                </g>
+
+                <path data-key="left" d="M0 70 h60 v60 h-60 v-60" class="draw-lines-box-1" />
+                <path data-key="down" d="M70 70 h60 v60 h-60 v-60" class="draw-lines-box-2" />
+                <path data-key="right" d="M140 70 h60 v60 h-60 v-60" class="draw-lines-box-3" />
+            </g>
+            <g fill='none' stroke='#333' stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M70 60 h60 v-60 h-60 v60" class="draw-lines-box-2" />
+                <g stroke='#777' stroke-width="1.5">
+                    <path d="M0 60 h60 v-60 h-60 v60" class="draw-lines-box-1" />
+                    <path d="M140 60 h60 v-60 h-60 v60" class="draw-lines-box-3" />
+
+                    <path d="M240 60 h60 v-60 h-60 v60" class="draw-lines-box-2" />
+                    <path d="M310 60 h60 v-60 h-60 v60" class="draw-lines-box-1" />
+                </g>
+                <path d="M0 70 h60 v60 h-60 v-60" class="draw-lines-box-1" />
+                <path d="M70 70 h60 v60 h-60 v-60" class="draw-lines-box-2" />
+                <path d="M140 70 h60 v60 h-60 v-60" class="draw-lines-box-3" />
+            </g>
+            <g class="draw-lines4" text-anchor="middle" stroke='#000' fill='none' stroke-width="2" font-size="38px" font-family="Arial Black, sans-serif">
+                <text x="100" y="45" id="splash-up">W</text>
+                <text x="30" y="113" id="splash-left">A</text>
+                <text x="100" y="113" id="splash-down">S</text>
+                <text x="170" y="113" id="splash-right">D</text>
+                <g stroke-width="1.5" opacity="1" stroke='#666'>
+                    <text x="30" y="45" id="splash-previous-gun">Q</text>
+                    <text x="170" y="45" id="splash-next-gun">E</text>
+                    <text x="270" y="45" id="splash-fullscreen">O</text>
+                    <text x="340" y="45" id="splash-pause">P</text>
+                </g>
+            </g>
+        </g>
+        <g class="fade-in" fill="none" stroke="#aaa" stroke-width="1">
+            <g stroke="#ccc">
+                <path d="M 164 433.5 h-35.5 v40" />
+                <path d="M 205 433.5 h36.5 v40" />
+                <path d="M 321 533 v+50" />
+                <path d="M 374 533 v+20" />
+            </g>
+            <path d="M 184 625 v-35" />
+            <path d="M 460.5 442 v50 h38" />
+            <path d="M 642.5 442 v50 h-38" />
+        </g>
+        <g class="fade-in" stroke="none" fill="#999" font-size="16px">
+            <g fill="#bbb" font-size="14px">
+                <!-- <text x="165.5" y="422">switch</text> -->
+                <text x="169.5" y="438">guns</text>
+                <text x="292" y="596">fullscreen</text>
+                <!-- <text x="304" y="613" font-size="12px">(beta)</text> -->
+                <text x="356" y="566">pause</text>
+            </g>
+            <text x="165" y="638">move</text>
+            <text x="450" y="438">fire</text>
+            <text x="629" y="438">field</text>
+        </g>
+    </svg>
+    <div id="hover-help" popover="hint" role="tooltip"></div>
+    <div id="level-pool" popover="manual"></div>
+    <div id="seed-inspector" popover="manual"></div>
+    <script>
+        //bleood: links to other sites would replace the game, so they do nothing here
+        addEventListener("click", event => {
+            const link = event.target.closest && event.target.closest("a[href]")
+            if (link && /^https?:/.test(link.getAttribute("href"))) event.preventDefault()
+        }, true)
+    </script>
+    <script src='lib/matter.min.js'></script>
+    <script src="js/query-ray-any.js"></script>
+    <script src="js/seed.js"></script>
+    <script src="js/simulation.js"></script>
+    <script src="js/console-mirror.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/tech.js"></script>
+    <script src="js/bullet.js"></script>
+    <script src="js/mob.js"></script>
+    <script src="js/spawn.js"></script>
+    <script src="js/level.js"></script>
+    <script src="js/autopilot-loader.js"></script>
+    <!-- the autopilot's files load the first time it turns on, see autopilot.files in js/autopilot-loader.js -->
+    <script src="js/level-elements.js"></script>
+    <script src="js/level-code.js"></script>
+    <script src="js/level-data.js"></script>
+    <!-- lib/level-parser.js and js/level-program.js load only for local levels with code and the level editor, see levelData.loadProgram() in js/level-data.js -->
+    <!-- the level editor's files load when it opens, see levelEditor.loadFiles() in js/level-data.js -->
+    <!-- <script src="js/level2.js"></script> -->
+    <script src="js/lore.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/save.js"></script>
+    <script src="js/hover-help.js"></script>
+    <script src="js/index.js"></script>
+    <script src="js/title.js"></script>
+</body>
+
+</html>

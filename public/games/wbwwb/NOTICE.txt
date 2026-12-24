@@ -1,0 +1,31 @@
+We Become What We Behold by Nicky Case. Code and art are CC0, see LICENSE and README.md.
+Copied from https://github.com/ncase/wbwwb/tree/ddf8e0d55dbf5789dfa148d9c5a574267f352790
+That is the last English version. Later commits are a Persian translation.
+
+Changed for bleood on 24 December 2026:
+- Loads ../saves.js, and pictures are requested with CORS so they work in the sandboxed frame.
+- The game scales to fit its window.
+- The last screen has only the replay button. The buttons for other sites are gone.
+- Left out the frame rate meter.
+
+Sounds, from freesound.org. These four are CC BY, with the exact version on each page:
+- squeak by ermfilm: https://www.freesound.org/people/ermfilm/sounds/130011/
+- single cricket by cs272: https://www.freesound.org/people/cs272/sounds/77034/
+- bloody impact by Hybrid_V: https://www.freesound.org/people/Hybrid_V/sounds/319590/
+- creepy warp sound by Andromadax24: https://www.freesound.org/people/Andromadax24/sounds/184476/
+The rest are CC0 and listed in README.md.
+
+The font is Poppins by Indian Type Foundry, SIL Open Font License 1.1: https://openfontlicense.org
+
+Libraries, under the MIT License below:
+- PIXI.js, Copyright (c) 2013-2016 Mathew Groves, Chad Engler and contributors
+- howler.js, Copyright (c) 2013-2016 James Simpson and GoldFire Studios, Inc.
+- TweenJS, Copyright (c) 2010 gskinner.com, inc.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

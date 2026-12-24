@@ -1,0 +1,6140 @@
+:root {
+    --ui-hue: 230;
+    --ui-chroma: 1;
+    --build-bg-color: oklch(76.0% calc(0.0213 * var(--ui-chroma)) var(--ui-hue));
+    --card-color: #fafcfd;
+    --hover-card-color: oklch(92.4% calc(0.0108 * var(--ui-chroma)) var(--ui-hue));
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+}
+
+/* * {
+    cursor: crosshair;
+} */
+
+/* override for text elements */
+/* p,
+span,
+input,
+textarea {
+    cursor: auto;
+} */
+
+body {
+    /* keep Helvetica/Arial metrics on body so fixed-width nowrap tech cards don't clip across OSes */
+    font-family: "Helvetica", "Arial", sans-serif;
+    margin: 0;
+    overflow: hidden;
+    cursor: auto;
+    /* cursor: crosshair; */
+    /* cursor: text; */
+    background-color: #f00;
+    /* filter: grayscale(1); */
+    /* transition: background-color 0.2s ease-in-out; */
+}
+
+#canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    user-select: none;
+}
+
+select {
+    font-size: 1em;
+    border: 1px var(--le-ink) solid;
+    border-radius: 0;
+    /* padding: 0px 5px; */
+    /* appearance: none; */
+    /* font-family: sans-serif; */
+    /* background-color: #eef1f6; */
+    color: #000;
+    cursor: pointer;
+}
+
+/* clickable things get the pointer cursor, text fields keep the browser's text cursor */
+button,
+input[type="range"] {
+    cursor: pointer;
+}
+
+::selection {
+    background-color: var(--le-text-select);
+}
+
+button:disabled {
+    cursor: default;
+}
+
+input {
+    padding: 0px 4px;
+    font-size: 0.8em;
+    border: 1px var(--le-ink) solid;
+    border-radius: 0;
+}
+
+a {
+    text-decoration: none;
+    color: var(--le-link);
+}
+
+.music-link-unavailable {
+    color: #999;
+    cursor: default;
+}
+
+em {
+    opacity: 0.7;
+}
+
+#splash {
+    cursor: default;
+    user-select: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    transition: opacity 5s ease-in;
+}
+
+/* title page keys and mouse buttons light up while held, see js/title.js */
+#splash [data-key] {
+    transition: fill 0.3s ease-out;
+}
+
+#splash [data-key].pressed {
+    fill: var(--le-on-status);
+    transition: none;
+}
+
+*:focus:not(:focus-visible) {
+    outline: none;
+}
+
+*:focus-visible {
+    outline: 2px solid var(--le-on-bar);
+    outline-offset: 1px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 360px;
+}
+
+tr {
+    padding: 10px;
+    text-align: left;
+}
+
+td {
+    padding-left: 10px;
+}
+
+.key-input-train {
+    padding: 0px 5px;
+    border: 1.5px solid var(--le-key-border);
+    color: var(--le-key-ink);
+    border-radius: 4px;
+    background-color: var(--le-key-bg);
+    text-align: center;
+    font-weight: 400;
+}
+
+.control-drawer {
+    width: fit-content;
+    min-width: 260px;
+    max-width: calc(100vw - 24px);
+    padding: 8px 10px 10px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 1.75;
+    user-select: none;
+}
+
+/* lines never wrap, a menu too narrow for them scrolls sideways */
+.control-drawer,
+.pause-details.pause-control-drawer {
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.pause-details.pause-control-drawer {
+    overflow-y: hidden;
+}
+
+/* styled this way the scrollbar always shows when there's more to see, macOS hides the standard one until you scroll */
+.control-drawer::-webkit-scrollbar,
+.pause-control-drawer::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.control-drawer::-webkit-scrollbar-thumb,
+.pause-control-drawer::-webkit-scrollbar-thumb {
+    background-color: var(--le-on);
+}
+
+.control-drawer .le-code,
+.pause-control-drawer .le-code {
+    width: max-content;
+    min-width: 100%;
+}
+
+.settings-code-drawer .le-prop.control-key {
+    margin: 0 -4px;
+    padding: 0 4px 0 calc(2ch + 4px);
+    border-radius: 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* a name and its key, keys line up on their right side and a long one grows left into the gap
+wide enough for the longest name, fullscreen:, next to a one letter key */
+.control-bind {
+    display: inline-flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1ch;
+    min-width: calc(12ch + 29px);
+}
+
+.control-key:hover {
+    background-color: var(--le-hover);
+}
+
+.control-key.is-listening {
+    background-color: var(--le-on);
+}
+
+.control-key.is-listening .key-input {
+    background-color: var(--le-on-bar);
+    border-color: var(--le-on-ink);
+    color: #fff;
+}
+
+.control-key-fixed {
+    cursor: default;
+    pointer-events: none;
+}
+
+.control-key-fixed > * {
+    opacity: 0.5;
+}
+
+#control-testing[style*="hidden"],
+#pause-control-testing[style*="hidden"] {
+    display: none;
+}
+
+.settings-code-drawer .le-comment {
+    color: var(--le-settings-comment);
+    font-style: italic;
+    font-size: 0.88em;
+}
+
+.key-input {
+    flex: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 29px;
+    height: 28px;
+    padding: 0 7px;
+    border: 1.5px solid var(--le-key-border);
+    border-radius: 5px;
+    background-color: var(--le-key-bg);
+    color: var(--le-key-ink);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.control-key:hover .key-input {
+    filter: brightness(0.94);
+}
+
+.control-key:active .key-input {
+    transform: translateY(1px);
+}
+
+#control-hint.is-listening,
+#pause-control-hint.is-listening {
+    color: var(--le-on-ink);
+    font-style: normal;
+}
+
+.pause-table {
+    width: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* each row is as tall as a line of console text */
+.pause-table tr {
+    height: 1.4em;
+}
+
+.key-input-pause {
+    padding: 0;
+    line-height: 1;
+    white-space: nowrap;
+    text-align: right;
+}
+
+/* the second column of keys */
+.key-used + .key-input-pause {
+    padding-left: 12px;
+}
+
+.key-input-pause .key-input-train {
+    display: inline-block;
+    min-width: 1.15em;
+    padding: 0px 4px;
+    line-height: 1.1;
+    font-size: 0.9em;
+    vertical-align: middle;
+}
+
+.key-input-pause .key-sep {
+    display: inline-block;
+    padding: 0 2px;
+    color: #777;
+    font-size: 0.9em;
+}
+
+.key-used {
+    padding: 0 0 0 6px;
+    color: var(--le-label);
+    font-size: 80%;
+    line-height: 1;
+}
+
+summary {
+    font-size: 1.2em;
+    cursor: pointer;
+}
+
+.SVG-button {
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.SVG-button:hover {
+    background-color: var(--le-hover);
+}
+
+.SVG-button-splash {
+    box-sizing: border-box;
+    height: 47px;
+    padding: 0 10px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: #fff;
+    color: #333;
+    font-family: "Helvetica", "Arial", sans-serif;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    transition: opacity 5s ease-in;
+}
+
+.SVG-button-splash:hover {
+    background-color: var(--le-hover);
+}
+
+/* the title page buttons stack up from the bottom right corner in index.html's order, narrowest on top, a hidden button takes no space */
+#splash-buttons {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    pointer-events: none; /* clicks beside the narrower buttons reach the title art */
+}
+
+#splash-buttons .SVG-button-splash {
+    pointer-events: auto;
+}
+
+#continue-button,
+#tutorial-button {
+    display: none; /* saveGame.updateContinueButton() and level.updateTutorialButton() show them */
+}
+
+
+
+
+
+#construct {
+    display: none;
+    position: absolute;
+    bottom: 0%;
+    right: 0%;
+    z-index: 1;
+    width: 250px;
+    height: 200px;
+    background-color: #fff;
+    color: #000;
+    font-size: 0.9em;
+    white-space: pre;
+    padding: 3px;
+    border: 1px #333 solid;
+}
+
+.choose-grid {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 10px 1px;
+    margin: 0px;
+    border: 0px;
+    z-index: 12;
+    max-height: 99vh;
+    font-size: 1.3em;
+    display: grid;
+    grid-template-columns: repeat(3, 384px);
+    align-items: stretch;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s linear;
+    overflow: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.choose-grid-no-images {
+    border-radius: 0;
+    border: var(--choose-gap, 7px) solid var(--le-ink);
+    gap: var(--choose-gap, 7px);
+    background-color: var(--le-ink);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0px;
+    z-index: 12;
+    max-height: 99vh;
+    font-size: 1.3em;
+    display: grid;
+    grid-template-columns: 384px;
+    align-items: stretch;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s linear;
+    overflow: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    /* box-shadow: 7px 7px 6px rgba(0, 0, 0, 0.13); */
+}
+
+
+.choose-grid-no-images:has(.difficulty-options-grid) {
+    border-width: calc(var(--choose-gap, 7px) - 1px); /* inner difficulty tiles keep their own 1px border */
+}
+
+#choose-grid:not(:has(.training-picker))::-webkit-scrollbar {
+    display: none;
+}
+
+.choose-grid-module {
+    line-height: 160%;
+    background-color: var(--card-color);
+    font-size: 0.75em;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.choose-grid-module:hover {
+    background-color: var(--hover-card-color);
+}
+
+/* the autopilot tech's settings, in its pause menu description */
+.autopilot-settings-details summary {
+    cursor: pointer;
+    font-size: 0.9em;
+    color: #777;
+}
+
+.autopilot-settings {
+    margin-top: 0.4em;
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+    line-height: 1.45;
+    user-select: none;
+    --le-code-pad: 2px;
+}
+
+.autopilot-settings .le-prop {
+    padding-left: 1.5ch;
+}
+
+/* the power up choice the autopilot is about to pick, darker than a hover so it stands out */
+.choose-grid-module.autopilot-hover,
+.autopilot-hover .card-text {
+    background-color: var(--le-autopilot-hover);
+}
+
+.choose-grid-module[onclick],
+.experiment-grid-module[onclick],
+.cancel-card[onclick],
+.research-card[onclick],
+.pause-eject,
+#exit,
+#choose-unPause,
+#choose-training {
+    cursor: pointer;
+}
+
+.choose-grid-module:hover .card-text {
+    background-color: var(--hover-card-color);
+}
+
+.research-select {
+    float: right;
+    margin-right: 10px;
+}
+
+.pause-grid {
+    padding: 2px;
+    margin: 0px;
+    display: none;
+    grid-template-columns: 384px;
+    grid-auto-rows: minmax(auto, auto);
+    align-content: start;
+    align-items: start;
+    z-index: 2;
+    font-size: 1.3em;
+}
+
+#pause-grid-right {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    overflow: auto;
+    max-height: 100vh;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    padding: 1px;
+}
+
+#pause-grid-right::-webkit-scrollbar {
+    display: none;
+}
+
+#pause-grid-left {
+    position: absolute;
+    top: -2px;
+    left: -4px;
+    overflow: auto;
+    max-height: 100vh;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+#pause-grid-left::-webkit-scrollbar {
+    display: none;
+}
+
+.pause-grid-module {
+    line-height: 160%;
+    background-color: var(--card-color);
+    font-size: 0.75em;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* top block of the left pause column (status and details menus), matching the cards and right sort bar's 1px outline */
+.pause-panel {
+    min-width: 0;
+    background-color: var(--le-paper);
+    border: 1px solid var(--le-ink);
+    border-top: none;
+    padding-bottom: 5px;
+}
+
+.pause-panel:has(#console-log-details[open]) {
+    padding-bottom: 0;
+}
+
+.pause-panel > .pause-grid-module {
+    background-color: transparent;
+}
+
+#pause-grid-left > .pause-grid-module {
+    background-color: var(--le-paper);
+}
+
+.pause-grid-module:has(> .card-text) {
+    margin-top: -1px;
+}
+
+/* top of the left pause column (status) and the pause settings menu */
+.pause-top {
+    padding: 6px 8px;
+}
+
+.pause-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0px 8px;
+    /* if a row doesn't fit on one line the right side wraps instead of getting cut off */
+}
+
+:root:not(:fullscreen) .pause-fullscreen {
+    display: none;
+}
+
+.pause-hint {
+    color: #999;
+}
+
+.pause-hint .key-input-train {
+    padding: 0px 4px;
+}
+
+#pause-console {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    font-family: var(--font-mono);
+}
+
+#pause-console-input {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 6px;
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-paper);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+}
+
+#pause-console-input::placeholder {
+    color: var(--le-muted);
+}
+
+#pause-console-input:hover {
+    background-color: var(--le-sheet);
+}
+
+#pause-console-input:focus {
+    outline: none;
+    background-color: var(--le-sheet);
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+.sort {
+    padding: 0.1em 0.3em;
+    border: 1px solid #444;
+    /* min-height: 88px; */
+    line-height: 100%;
+    background-color: var(--card-color);
+}
+
+/* the pause menu's sort bar is one flush line, matching experiment mode, the search box fills what's left */
+#pause-grid-right .sort {
+    display: flex;
+    align-items: stretch;
+    gap: 1px;
+    padding: 0;
+    border: 1px solid var(--le-ink);
+    border-top: none;
+    background-color: var(--le-ink);
+}
+
+#pause-grid-right .experiment-sort-btn {
+    flex: 0 0 auto;
+    padding: 4px 3px;
+    font-size: 0.56em;
+}
+
+#pause-sort-input {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3px 6px;
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-paper);
+    color: var(--le-code-number);
+    font-family: var(--font-mono);
+    font-size: 0.7em;
+    line-height: 1.15;
+}
+
+#pause-sort-input::placeholder {
+    color: var(--le-muted);
+}
+
+#pause-sort-input:hover {
+    background-color: var(--le-sheet);
+}
+
+#pause-sort-input:focus {
+    outline: none;
+    background-color: var(--le-sheet);
+}
+
+/* flush three-row experiment search bar and off-white borderless search input */
+.experiment-sort {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 1px;
+    background-color: var(--le-ink);
+}
+
+.experiment-sort-row {
+    display: flex;
+    align-items: stretch;
+    gap: 1px;
+    background-color: var(--le-ink);
+}
+
+.experiment-sort-btn {
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(1.5px * var(--experiment-bar-scale, 1)) calc(5px * var(--experiment-bar-scale, 1));
+    border: none;
+    border-radius: 0;
+    background-color: #fff;
+    color: #000;
+    font: inherit;
+    font-size: 0.6em;
+    line-height: 1.15;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.experiment-sort-btn:hover {
+    background-color: var(--le-hover);
+}
+
+#sort-input {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: calc(1.5px * var(--experiment-bar-scale, 1)) calc(7px * var(--experiment-bar-scale, 1));
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-paper);
+    color: var(--le-code-number);
+    font-family: var(--font-mono);
+    font-size: 0.65em;
+    line-height: 1.15;
+}
+
+#sort-input::placeholder {
+    color: var(--le-muted);
+}
+
+#sort-input:hover {
+    background-color: var(--le-sheet);
+}
+
+#sort-input:focus {
+    outline: none;
+    background-color: var(--le-sheet);
+}
+
+.pause-eject .card-text {
+    animation: techColorCycle 1s linear infinite alternate;
+}
+
+/* match macOS rubber-band overscroll to experiment mode's background without touching body.style.backgroundColor */
+html:has(#experiment-grid[style*="grid"]) {
+    background-color: var(--build-bg-color);
+}
+
+#experiment-grid {
+    display: flex;
+    justify-content: center;
+    padding: 0px;
+    margin: 0px;
+    border: 0px;
+    background-color: var(--build-bg-color);
+    display: none;
+    grid-template-columns: repeat(auto-fit, 384px);
+    grid-auto-flow: row;
+    /* always cover the whole screen, a short search would show the paused game behind it */
+    min-height: 100vh;
+    align-content: start;
+    /* grid-auto-rows: minmax(auto, auto); */
+    position: relative;
+    overflow: clip; /* hides .experiment-menu's -16px top extension during overscroll without breaking sticky */
+    /* bottom: 0px; */
+    z-index: 10;
+    font-size: 1.3em;
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+}
+
+#experiment-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.experiment-grid-module {
+    line-height: 160%;
+    background-color: var(--card-color);
+    font-size: 0.75em;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-top: -1px;
+    margin-right: -1px;
+}
+
+/* off screen tech cards skip layout, paint, and animation until they scroll close,
+   the placeholder is a tech card's usual height (.card-text min-height + padding + border), auto remembers
+   each card's real size after it's drawn once, the media queries below match their height,
+   not with sideways descriptions, its rotated text overflows the card and would get clipped */
+body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 108px;
+}
+
+/* hide is on, tech you can't take yet and JUNK tech you haven't picked are hidden */
+#experiment-grid.hide-unavailable .experiment-grid-disabled,
+#experiment-grid.hide-unavailable .experiment-junk:not(.build-tech-selected) {
+    display: none;
+}
+
+/* tech that doesn't match the experiment or pause menu search, the ids beat .card-background's display: flex */
+#experiment-grid .search-filtered,
+#pause-grid-right .search-filtered {
+    display: none;
+}
+
+.grid-title {
+    padding-bottom: 6px;
+    padding-top: 4px;
+    font-size: 1.4em;
+    font-weight: 600;
+}
+
+.experiment-grid-module:hover:not(.build-tech-selected, .build-field-selected, .build-gun-selected) {
+    background-color: var(--card-color);
+}
+
+.experiment-start-box {
+    --experiment-bar-scale: 1.33;
+    --experiment-shadow: oklch(29.1% calc(0.0434 * var(--ui-chroma)) var(--ui-hue) / 0.24);
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 0 calc(8px * var(--experiment-bar-scale));
+    font-size: calc(1em * var(--experiment-bar-scale));
+    pointer-events: none;
+}
+
+.experiment-menu {
+    display: grid;
+    grid-template-columns: minmax(min-content, 47.3%) 1fr;
+    gap: 1px;
+    width: calc(495px * var(--experiment-bar-scale));
+    max-width: 100%;
+    margin-top: -16px;
+    padding-top: 16px; /* extend above the top edge so the shadow starts flush with the ceiling */
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--le-ink);
+    border-top: 0;
+    border-radius: 0;
+    box-shadow: 0 4px 12px var(--experiment-shadow);
+    background-color: var(--le-ink);
+    pointer-events: auto;
+}
+
+.experiment-actions {
+    display: grid;
+    grid-template-columns: minmax(min-content, 70%) 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1px;
+    background-color: var(--le-ink);
+}
+
+.experiment-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 0;
+    background-color: #fff;
+    color: var(--le-ink);
+    font: inherit;
+    line-height: 1.1;
+    cursor: pointer;
+}
+
+.experiment-action-btn:hover {
+    background-color: var(--le-hover);
+}
+
+.experiment-start-btn {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    padding: 0 calc(10px * var(--experiment-bar-scale));
+    font-size: 2.55em;
+    font-weight: 400;
+    line-height: 1;
+}
+
+#experiment-show-all {
+    grid-column: 2;
+    grid-row: 1;
+    padding: calc(6px * var(--experiment-bar-scale)) calc(8px * var(--experiment-bar-scale));
+    font-size: 0.7em;
+    white-space: nowrap;
+}
+
+#experiment-show-all.is-on {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+
+#experiment-show-all.is-on:hover {
+    background-color: var(--le-on-hover);
+}
+
+.experiment-reset-btn {
+    grid-column: 2;
+    grid-row: 2;
+    padding: calc(6px * var(--experiment-bar-scale)) calc(8px * var(--experiment-bar-scale));
+    font-size: 0.7em;
+    white-space: nowrap;
+}
+
+.experiment-reset-btn:disabled {
+    color: var(--le-off);
+    cursor: default;
+}
+
+.experiment-reset-btn:disabled:hover {
+    background-color: #fff;
+}
+
+.card-background {
+    height: 340px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    display: flex;
+    justify-content: flex-end;
+    flex-direction: column;
+}
+
+.card-text {
+    background-color: var(--card-color);
+    padding: 7px 1em;
+    border: 1px solid var(--le-ink);
+    font-size: 0.92em;
+    min-height: 92px; /* title and two description lines */
+    /* border-radius: 5px; */
+}
+
+.sideways-descriptions .card-text {
+    transform: rotate(90deg);
+    transform-origin: center;
+}
+
+.sideways-descriptions .card-background {
+    min-height: 374px;
+    margin-block: 0;
+    justify-content: center;
+}
+
+.sideways-descriptions .choose-grid-module,
+.sideways-descriptions .experiment-grid-module,
+.sideways-descriptions .pause-grid-module {
+    overflow: visible;
+}
+
+.cancel-card {
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: 100;
+    justify-self: end;
+    border: 1px solid #444;
+    margin-top: -1px;
+    margin-right: -1px;
+    padding: 1px;
+    line-height: 160%;
+    background-color: var(--card-color);
+}
+
+.cancel-card:hover {
+    background-color: var(--hover-card-color);
+}
+
+.research-card {
+    font-size: 1.1em;
+    font-weight: 100;
+    border: 1px solid #444;
+    margin-top: -1px;
+    margin-right: -1px;
+    padding: 1px 0px 1px 10px;
+    line-height: 160%;
+    background-color: var(--card-color);
+}
+
+.research-card:hover {
+    background-color: var(--hover-card-color);
+}
+
+.choose-grid-no-images > .card-background + .stopping-reward {
+    margin-top: calc(-1 * var(--choose-gap, 7px)); /* cancel the grid gap between the choice and its reward */
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+}
+
+.stopping-reward {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.35em 0.6em;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: var(--card-color);
+    font-size: 0.8em;
+}
+
+.stopping-orbs {
+    min-height: 1.32em; /* height of a gun, field, or tech orb */
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.2em;
+}
+
+.inline-orb {
+    --orb-step: 0.5em;
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-items: center;
+    height: 1.32em;
+    margin-inline: 0.07em;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.inline-orb > span {
+    margin: 0;
+}
+
+.inline-orb[data-help="orb-heal"],
+.inline-orb[data-help="orb-research"] {
+    --orb-step: 0.6em;
+}
+
+.inline-orb[data-help="orb-boost"] {
+    --orb-step: 8px;
+}
+
+.inline-orb:has(> .circle-grid) {
+    --orb-step: 0.77em;
+}
+
+.inline-orb:not(.orb-composite) > .circle-grid + .circle-grid {
+    box-shadow: -1px 0 white;
+}
+
+.inline-orb > .circle-grid-instant {
+    box-sizing: border-box;
+    width: 1.32em;
+    height: 1.32em;
+}
+
+.orb-composite:has(> span + span) {
+    grid-template-columns: 0.55em auto;
+}
+
+.orb-composite > .tech {
+    opacity: 0.8;
+}
+
+.orb-composite > .field,
+.orb-composite > .gun {
+    opacity: 0.65;
+}
+
+.orb-skin-face {
+    position: relative;
+    width: 1.15em;
+    height: 1.15em;
+    border: 0.08em solid #222;
+    border-radius: 50%;
+    background: #eee;
+}
+
+.orb-skin-face .circle-grid-skin-eye {
+    left: 0.8em;
+}
+
+.grid-title .inline-orb {
+    font-size: 1.136em; /* 1.32em inline orb becomes the usual 1.5em title orb */
+}
+
+.stopping-next {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: content-box;
+    width: 275px;
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.stopping-next > span {
+    margin-right: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.research-cancel {
+    display: flex;
+    gap: var(--choose-gap, 7px);
+    line-height: 160%;
+    /* background-color: var(--card-color); */
+    font-size: 1em;
+    position: sticky;
+    top: 0px;
+    z-index: 10;
+}
+
+.research-cancel > .research-card {
+    flex: 1 1 275px;
+}
+
+.sticky {
+    position: sticky;
+    top: 0px;
+    z-index: 10;
+}
+
+/* keeps 5 columns at 1440px */
+@media (min-width: 1710px) and (max-width: 1950px) {
+
+    .experiment-start-box {
+        --experiment-bar-scale: 1;
+    }
+
+    .experiment-grid-module,
+    .choose-grid-module,
+    .pause-grid-module,
+    .research-cancel {
+        line-height: 143%;
+        font-size: 0.68em;
+    }
+
+    .research-cancel {
+        font-size: 0.9em;
+    }
+
+    #experiment-grid,
+    .choose-grid,
+    .pause-grid {
+        grid-template-columns: repeat(auto-fit, 340px);
+    }
+
+    .card-background {
+        height: 290px;
+    }
+
+    .sideways-descriptions .card-background {
+        min-height: 330px;
+    }
+
+    .card-text {
+        padding: 6px 1em;
+        min-height: 78px; /* title and two description lines */
+    }
+
+    body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
+        contain-intrinsic-block-size: auto 92px;
+    }
+}
+
+/* (min-width: 30em) and (max-width: 80em) */
+@media (max-width: 1709px) {
+
+    .experiment-start-box {
+        --experiment-bar-scale: 0.85;
+    }
+
+    .experiment-grid-module,
+    .choose-grid-module,
+    .pause-grid-module {
+        line-height: 139%;
+        font-size: 0.58em;
+    }
+
+    .research-cancel {
+        font-size: 0.8em;
+    }
+
+    #experiment-grid,
+    .choose-grid,
+    .pause-grid {
+        grid-template-columns: repeat(auto-fit, 285px);
+    }
+
+    .card-background {
+        height: 240px;
+    }
+
+    .sideways-descriptions .card-background {
+        min-height: 275px;
+    }
+
+    .card-text {
+        padding: 5px 1em;
+        min-height: 68px; /* title and two description lines */
+    }
+
+    body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
+        contain-intrinsic-block-size: auto 80px;
+    }
+}
+
+@media (max-width: 569px) {
+    #pause-grid-left,
+    #pause-grid-right {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        max-height: 50dvh;
+        box-sizing: border-box;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #pause-grid-right {
+        top: 50dvh;
+    }
+}
+
+/* .card-text */
+.choose-grid-no-images .card-text,
+.choose-grid-no-images .research-card,
+.choose-grid-no-images .cancel-card {
+    border: none;
+    margin: 0;
+    border-radius: 0;
+}
+
+.choose-grid-no-images .research-card {
+    padding: 2px 0px 2px 10px;
+}
+
+.choose-grid-no-images .cancel-card {
+    padding: 2px;
+}
+
+.experiment-grid-module:hover .card-text {
+    background-color: var(--hover-card-color);
+}
+
+.build-tech-selected .card-text {
+    background-color: hsl(253, 100%, 84%);
+}
+
+.build-tech-selected.experiment-grid-module:hover .card-text {
+    background-color: hsl(253, 100%, 81%);
+}
+
+.build-gun-selected .card-text {
+    background-color: hsl(218, 100%, 81%);
+}
+
+.build-gun-selected.experiment-grid-module:hover .card-text {
+    background-color: hsl(218, 100%, 76%);
+}
+
+.build-field-selected .card-text {
+    background-color: hsl(193, 100%, 75%);
+}
+
+.build-field-selected.experiment-grid-module:hover .card-text {
+    background-color: hsl(193, 100%, 68%);
+}
+
+.experiment-grid-disabled > .card-text {
+    opacity: 0.4;
+}
+
+.experiment-grid-disabled[data-descr] {
+    position: relative;
+}
+
+.experiment-grid-disabled[data-descr]:hover::after {
+    content: "requires:\A" attr(data-descr);
+    white-space: pre-wrap;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    padding: 8px 14px;
+    border: 1px solid var(--le-ink);
+    background-color: var(--le-paper);
+    color: var(--le-on-ink);
+    font-size: 0.95em;
+    line-height: 1.45;
+    z-index: 1;
+    pointer-events: none;
+}
+
+#info {
+    pointer-events: none;
+    position: absolute;
+    bottom: 3px;
+    left: 0;
+    z-index: 10;
+    font-family: var(--font-ui);
+    font-size: 1.5em;
+    transition: opacity 5s ease-in;
+    width: 100%;
+
+    /* border: 1.5px #333 solid; */
+    /* border-radius: 8px; */
+    /* background-color: #fff; */
+}
+
+#info summary {
+    width: fit-content;
+    padding-left: 6px;
+    pointer-events: auto;
+}
+
+#info .details-div {
+    box-sizing: border-box;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--le-on) transparent;
+    pointer-events: auto;
+    border-left: none;
+}
+
+.details-div {
+    padding: 10px;
+    border-radius: 0;
+    border: 1px solid var(--le-ink);
+    background-color: var(--card-color);
+    color: #000;
+}
+
+.text-file-drawer {
+    box-sizing: border-box;
+    max-width: calc(100vw - 24px);
+    padding: 8px 12px 10px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--le-on) transparent;
+}
+
+.text-file-drawer hr {
+    border: none;
+    border-top: 1px solid var(--le-rule);
+    margin: 0.6em 0;
+}
+
+.text-file-drawer p {
+    margin: 0.45em 0 0;
+}
+
+.text-file-note {
+    color: var(--le-label);
+}
+
+.text-file-section {
+    margin-top: 0.65em;
+}
+
+.text-file-list {
+    padding-left: 2ch;
+}
+
+.text-file-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2ch;
+    padding-left: 2ch;
+}
+
+.text-file-cols.text-file-cols-down {
+    display: block;
+    column-count: 2;
+}
+
+.text-file-cols-down > * {
+    display: block;
+    break-inside: avoid;
+}
+
+#updates-div {
+    height: 400px;
+    max-width: min(75rem, max(320px, calc(100vw - 210px))); /* stops short of the start, editor, ... buttons in the bottom right */
+    line-height: 1.25;
+}
+
+#updates-div pre {
+    margin: 0;
+    font: inherit;
+    white-space: pre-wrap;
+}
+
+.music-drawer,
+.about-drawer {
+    font-family: var(--font-ui);
+    font-size: 1.25rem;
+}
+
+.music-drawer {
+    width: fit-content;
+    padding: 0;
+    user-select: none;
+}
+
+.music-drawer-body {
+    padding: 8px 12px 10px;
+}
+
+.music-drawer .text-file-note {
+    color: var(--le-code-comment);
+    cursor: default;
+}
+
+.music-service-tabs {
+    display: flex;
+    gap: 1px;
+    border-top: 1px solid var(--le-ink);
+    background-color: var(--le-ink);
+    white-space: nowrap;
+}
+
+.music-service-tab {
+    flex: 1 1 auto;
+    padding: 4px 10px;
+    border: none;
+    border-radius: 0;
+    background-color: #fff;
+    color: #000;
+    font: inherit;
+    font-size: 0.85em;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+.music-service-tab:hover {
+    background-color: var(--le-hover);
+}
+
+.music-service-tab.is-on {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+
+.music-service-tab.is-on:hover {
+    background-color: var(--le-on-hover);
+}
+
+.music-service-tab:focus-visible {
+    outline-offset: -2px;
+}
+
+#info .about-drawer {
+    width: 26rem;
+    max-height: min(358px, calc(100vh - 180px));
+    line-height: normal;
+}
+
+.about-drawer .text-file-cols {
+    padding-left: 1ch;
+    column-gap: 1ch;
+}
+
+.about-logo {
+    display: block;
+    margin: 0.35em 0 0.45em;
+}
+
+.about-logo svg {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    height: auto;
+    margin: 0 auto;
+}
+
+#info .details-div input:not([type="file"]):not([type="range"]) {
+    padding: 1px 4px;
+    border: none;
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.55);
+    color: var(--le-code-number);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+}
+
+#info .details-div input:not([type="file"]):not([type="range"]):hover {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+#info .details-div input:not([type="file"]):not([type="range"]):focus {
+    outline: none;
+    background-color: #fff;
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+#info .details-div select {
+    padding: 1px 4px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: #fff;
+    color: #000;
+    font-size: 0.85em;
+}
+
+#info .details-div select:hover {
+    background-color: var(--le-hover);
+}
+
+#info .details-div select:focus {
+    border-color: var(--le-on-bar);
+}
+
+#info .details-div a {
+    color: var(--le-link);
+}
+
+#info .details-div a:hover {
+    text-decoration: underline;
+}
+
+#info .details-div a.music-link-unavailable {
+    color: var(--le-muted);
+    text-decoration: none;
+    cursor: default;
+}
+
+#settings-details > .details-div {
+    width: fit-content;
+    max-width: calc(100vw - 24px);
+    padding: 8px 10px 10px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: hidden;
+    user-select: none;
+}
+
+.settings-code-drawer .color-var {
+    color: var(--le-code);
+}
+
+.settings-code-drawer .color-symbol {
+    color: var(--le-code-symbol);
+}
+
+.settings-code-drawer .le-code {
+    margin: 0;
+}
+
+.settings-code-drawer .le-prop {
+    padding-left: 2ch;
+    white-space: nowrap;
+}
+
+.le-code-bool,
+.le-code-opt,
+.le-code-call {
+    padding: 0 var(--le-code-pad, 3px); /* room for the hover color, the margins below keep the text where plain code would be */
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.le-code-bool {
+    color: var(--le-code-comment);
+}
+
+.le-code-bool.is-on {
+    color: var(--le-code-number);
+    font-weight: bold;
+}
+
+.le-code-bool.le-mixed {
+    color: hsl(30, 80%, 40%);
+    font-style: italic;
+}
+
+.le-code-bool:hover,
+.le-code-opt:hover,
+.le-code-call:hover {
+    background-color: var(--le-hover);
+}
+
+.settings-seed-actions,
+.le-code-opts {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.settings-theme-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 112px;
+    height: 10px;
+    margin: 0 5px 0 1px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.settings-hue-slider {
+    background: linear-gradient(to right,
+        oklch(68% 0.13 0),
+        oklch(68% 0.13 60),
+        oklch(68% 0.13 120),
+        oklch(68% 0.13 180),
+        oklch(68% 0.13 240),
+        oklch(68% 0.13 300),
+        oklch(68% 0.13 360));
+}
+
+.settings-chroma-slider {
+    background: linear-gradient(to right,
+        oklch(82% 0 var(--ui-hue)),
+        oklch(62% 0.16 var(--ui-hue)));
+}
+
+.settings-theme-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 7px;
+    height: 14px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.settings-theme-slider::-moz-range-thumb {
+    width: 7px;
+    height: 14px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.settings-theme-val {
+    color: var(--le-code-number);
+    font-variant-numeric: tabular-nums;
+}
+
+.pause-details.settings-code-drawer .settings-theme-slider {
+    width: 84px;
+}
+
+.le-code-opt {
+    color: var(--le-off);
+}
+
+.le-code-opt:hover {
+    color: var(--le-code);
+}
+
+.le-code-opt.is-on {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+    font-weight: bold;
+}
+
+.le-code-opt.is-on:hover {
+    background-color: var(--le-on-hover);
+}
+
+.le-code-call {
+    color: var(--le-code-call);
+    font-weight: bold;
+}
+
+.le-prop > .le-code-call:first-child,
+.le-history-save > .le-code-call:first-child {
+    margin-left: calc(-1 * var(--le-code-pad, 3px));
+}
+
+/* the comma or bracket after a value sits right against it, like true, not true , */
+.le-code-bool + .color-symbol,
+.le-code-call:not(.le-code-call-fn) + .color-symbol,
+.settings-seed-actions + .color-symbol,
+.le-code-opts + .color-symbol {
+    margin-left: calc(-1 * var(--le-code-pad, 3px));
+}
+
+.le-code-call-fn {
+    padding-right: 1px;
+}
+
+.le-code-paren {
+    color: var(--le-code-call);
+    font-weight: bold;
+}
+
+.le-code-call.is-on {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+
+.le-code-call.is-on:hover {
+    background-color: var(--le-on-hover);
+}
+
+.le-code-arg {
+    color: var(--le-code-number);
+    font-weight: normal;
+}
+
+#info .settings-code-drawer #import-save-text,
+#info .settings-code-drawer #seed-input {
+    width: 10ch;
+    padding: 0 3px;
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-sheet);
+    color: var(--le-code-string);
+    font: inherit;
+}
+
+#info .settings-code-drawer #seed-input {
+    width: 5ch;
+}
+
+#info .settings-code-drawer #import-save-text::placeholder,
+#info .settings-code-drawer #seed-input::placeholder {
+    color: var(--le-code-comment);
+}
+
+#info .settings-code-drawer #import-save-text:hover,
+#info .settings-code-drawer #seed-input:hover {
+    background-color: var(--le-hover);
+}
+
+#info .settings-code-drawer #import-save-text:focus,
+#info .settings-code-drawer #seed-input:focus {
+    outline: none;
+    background-color: #fff;
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+#splash-console-wrap {
+    width: 0;
+    min-width: 100%;
+    margin-top: 8px;
+    user-select: text;
+}
+
+#splash-console-wrap .color-var {
+    color: hsl(253, 100%, 58%);
+}
+
+#splash-console-wrap .color-symbol {
+    color: hsl(290, 100%, 40%);
+}
+
+#splash-console-log-box {
+    display: flex;
+    flex-direction: column;
+    height: calc(3 * 1.45em);
+    margin-bottom: 5px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    line-height: 1.45;
+    scrollbar-width: thin;
+    scrollbar-color: var(--le-on) transparent;
+}
+
+#splash-console-log {
+    margin-top: auto;
+    color: #555;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#splash-console {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+}
+
+#info .details-div #splash-console-input {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 6px;
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-paper);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+}
+
+#info .details-div #splash-console-input::placeholder {
+    color: var(--le-muted);
+}
+
+#info .details-div #splash-console-input:hover {
+    background-color: var(--le-sheet);
+}
+
+#info .details-div #splash-console-input:focus {
+    outline: none;
+    background-color: var(--le-sheet);
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+@media (max-height: 700px), (max-width: 900px) {
+    #info {
+        font-size: 1.3em;
+    }
+
+    .SVG-button-splash {
+        height: 41px;
+        padding: 0 9px;
+        font-size: 26px;
+    }
+
+    #info .details-div {
+        max-height: calc(100vh - 160px);
+    }
+
+    #info .about-drawer {
+        max-height: min(358px, calc(100vh - 160px));
+    }
+
+    #settings-details > .details-div {
+        padding: 6px 10px 8px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    #info .control-drawer {
+        padding: 6px 10px 8px;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    #splash-console-wrap {
+        margin-top: 6px;
+    }
+}
+
+#seed-inspector {
+    display: none;
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    min-width: min(360px, calc(100vw - 32px));
+    max-width: min(740px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    box-sizing: border-box;
+    padding: 0 12px 10px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: var(--card-color);
+    color: var(--le-code);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--le-on) transparent;
+    cursor: auto;
+    user-select: none;
+}
+
+.seed-inspector-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 -12px 4px;
+    padding: 8px 10px 6px 12px;
+    background-color: var(--card-color);
+}
+
+.seed-inspector-close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    width: 36px;
+    min-height: 36px;
+    margin: -8px -10px -6px 0;
+    padding: 0;
+    border-radius: 0;
+    color: var(--le-label);
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.seed-inspector-close:hover {
+    color: var(--le-ink);
+}
+
+.seed-inspector-seed {
+    color: var(--le-code-string);
+}
+
+.seed-inspector-input-row,
+.seed-inspector-action-row {
+    padding-left: 2ch;
+    white-space: nowrap;
+}
+
+.seed-inspector-action-row:has(> [hidden]) {
+    display: none;
+}
+
+.seed-inspector-action-row + .seed-inspector-body:not(:empty) {
+    margin-top: 6px;
+}
+
+#seed-inspector-input {
+    width: 6ch;
+    padding: 0 3px;
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-sheet);
+    color: var(--le-code-string);
+    font: inherit;
+}
+
+#seed-inspector-input::placeholder {
+    color: var(--le-code-comment);
+}
+
+#seed-inspector-input:hover {
+    background-color: var(--le-hover);
+}
+
+#seed-inspector-input:focus {
+    outline: none;
+    border: none;
+    background-color: #fff;
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+#seed-inspector .color-var {
+    color: var(--le-code);
+}
+
+#seed-inspector .color-symbol {
+    color: var(--le-code-symbol);
+}
+
+#seed-inspector .le-comment {
+    color: var(--le-code-comment);
+    font-style: italic;
+    font-size: 0.92em;
+}
+
+.seed-inspector-body {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--le-on) transparent;
+    user-select: text;
+}
+
+.seed-section + .seed-section {
+    margin-top: 6px;
+}
+
+.seed-prop {
+    padding-left: 2ch;
+    white-space: nowrap;
+}
+
+.seed-line {
+    padding-left: 4ch;
+    white-space: pre;
+}
+
+.seed-num {
+    color: var(--le-code-number);
+}
+
+.seed-level {
+    color: var(--le-code-call);
+    font-weight: 600;
+}
+
+.seed-val {
+    color: var(--le-code);
+}
+
+.seed-tier {
+    color: var(--le-label);
+}
+
+.seed-boss {
+    color: var(--le-code-keyword);
+}
+
+.seed-constraint {
+    color: var(--le-warn);
+}
+
+.seed-pre {
+    margin: 0;
+    padding-left: 2ch;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    white-space: pre;
+}
+
+.seed-inspector-footer {
+    margin-top: 2px;
+}
+
+#seed-inspector:popover-open {
+    display: block;
+}
+
+#seed-inspector ::selection {
+    background-color: var(--le-text-select);
+}
+
+.training-picker-title,
+.level-pool-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75em;
+}
+
+.training-picker-title > .le-code-call,
+.level-pool-header > .le-code-call {
+    flex-shrink: 0;
+}
+
+.level-pool-zone {
+    min-height: 2.1em;
+    transition: background-color 0.1s;
+}
+
+.level-pool-target {
+    outline: 1.5px dashed var(--le-on-bar);
+    outline-offset: 1px;
+    background-color: var(--le-hover);
+}
+
+.level-pool-zone:has(> .level-pool-empty) {
+    padding: 0;
+    border: 1px dashed var(--le-rule);
+}
+
+.level-pool-empty {
+    grid-column: 1 / -1;
+    align-self: center;
+    text-align: center;
+    color: var(--le-label);
+}
+
+.level-chip {
+    cursor: grab;
+    user-select: none;
+}
+
+.level-chip:active {
+    cursor: grabbing;
+}
+
+/* levels waiting outside the pool */
+.level-chip-out {
+    color: var(--le-soft);
+}
+
+.level-chip-out:hover {
+    color: var(--le-on-ink);
+}
+
+.level-chip-dragging {
+    opacity: 0.3;
+}
+
+.level-chip-thumbnail {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2;
+    pointer-events: none;
+}
+
+.level-chip-out .level-chip-thumbnail {
+    opacity: 0.65;
+}
+
+.level-chip-out:is(:hover, :focus-visible) .level-chip-thumbnail {
+    opacity: 1;
+}
+
+.level-chip-name {
+    display: block;
+    padding: 3px 8px 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.level-chip-thumbnail + .level-chip-name {
+    border-top: 1px solid var(--le-rule-light);
+}
+
+.level-pool-shake {
+    animation: level-pool-shake 0.3s;
+}
+
+@keyframes level-pool-shake {
+
+    25%,
+    75% {
+        transform: translateX(-3px);
+    }
+
+    50% {
+        transform: translateX(3px);
+    }
+}
+
+
+#dmg {
+    position: absolute;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: none;
+    /* background-color also set in mass-energy tech */
+    background-color: #f67;
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+#defense-bar {
+    position: absolute;
+    top: 8px;
+    left: 15px;
+    height: 7px;
+    width: 0px;
+    transition: width 0.25s linear;
+    opacity: 1;
+    z-index: 2;
+    pointer-events: none;
+    background-color: #fff;
+    border-right: 1.5px solid #777;
+    display: none;
+}
+
+#health {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    height: 20px;
+    width: 0px;
+    transition: width 1s ease-out;
+    z-index: 2;
+    pointer-events: none;
+    background-color: rgb(9, 245, 166);
+    border-right: 2px solid rgb(51, 162, 125);
+    display: none;
+}
+
+#health-bg {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    height: 20px;
+    width: 0px;
+    transition: width 1s ease-out;
+    background-color: #032;
+    opacity: 0.1;
+    z-index: 1;
+    pointer-events: none;
+    display: none;
+}
+
+/* background on title page */
+#fade-out {
+    position: absolute;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    background-color: var(--le-title-bg);
+    opacity: 1;
+    transition: opacity 3s;
+    pointer-events: none;
+}
+
+#guns {
+    position: absolute;
+    top: 82px;
+    left: 15px;
+    z-index: 2;
+    font-size: 23px;
+    color: #222;
+    background-color: rgba(255, 255, 255, 0.2);
+    line-height: 120%;
+    user-select: none;
+    pointer-events: none;
+    padding: 0px 5px 0px 5px;
+    border-radius: 0;
+}
+
+#field {
+    position: absolute;
+    top: 45px;
+    left: 15px;
+    z-index: 2;
+    font-size: 23px;
+    color: #000;
+    text-align: right;
+    opacity: 0.7;
+    background-color: rgba(190, 210, 245, 0.25);
+    user-select: none;
+    pointer-events: none;
+    padding: 0px 5px 0px 5px;
+    border-radius: 0;
+}
+
+/* #damage-num {
+    position: absolute;
+    top: 80px;
+    left: 15px;
+    z-index: 2;
+    font-size: 23px;
+    color: rgb(108, 0, 0);
+    text-align: right;
+    opacity: 0.7;
+    background-color: rgba(190, 210, 245, 0.25);
+    user-select: none;
+    pointer-events: none;
+    padding: 0px 5px 0px 5px;
+    border-radius: 5px;
+} */
+
+#right-HUD {
+    position: absolute;
+    top: 15px;
+    right: 10px;
+    z-index: 2;
+    font-size: 20px;
+    text-align: right;
+    line-height: 120%;
+    user-select: none;
+    pointer-events: none;
+    /*border: 2px solid rgba(0, 0, 0, 0.4);*/
+    color: #222;
+    padding: 0px 5px 0px 5px;
+    border-radius: 0;
+    opacity: 0.35;
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+.constraint-module {
+    line-height: 160%;
+    padding: 20px;
+    border-radius: 0;
+    font-size: 1.2em;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    text-align: center;
+    color: #624;
+    background-color: rgba(255, 240, 250, 1);
+}
+
+#right-HUD-constraint {
+    position: absolute;
+    top: 12px;
+    right: 10px;
+    z-index: 2;
+    font-size: 20px;
+    text-align: right;
+    line-height: 120%;
+    user-select: none;
+    pointer-events: none;
+    padding: 5px 10px 5px 10px;
+    border-radius: 0;
+    color: #624;
+    opacity: 0.35;
+    background-color: rgba(255, 215, 241, 0.4);
+    /* color: rgb(141, 23, 88);
+    opacity: 0.35;
+    background-color: rgba(141, 23, 88, 0.1); */
+    /* font-weight: 400; */
+    transition: all 0.5s linear;
+}
+
+.constraint {
+    color: rgb(141, 23, 88);
+}
+
+.metallic-sparkle {
+    background: linear-gradient(90deg,
+            #c38aa6,
+            #e6c0d9,
+            #dca4c6,
+            #c38aa6,
+            #e6c0d9,
+            #dca4c6,
+            #c38aa6);
+    background-size: 200% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s infinite linear;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+#text-log {
+    z-index: 2;
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    padding: 10px;
+    border-radius: 0;
+    line-height: 140%;
+    color: #555;
+    background-color: rgba(255, 255, 255, 0.5);
+    pointer-events: none;
+    user-select: none;
+    font-size: clamp(12px, 1.1vw, 16px);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+}
+
+.color-text {
+    color: #000;
+}
+
+.color-var {
+    color: hsl(253, 100%, 58%);
+}
+
+.color-symbol {
+    color: hsl(290, 100%, 40%);
+}
+
+.color-paused {
+    color: #fff;
+    background-color: #678;
+    /* font-weight: 200; */
+    padding: 0px 2px;
+}
+
+/* .color-paused {
+    position: relative;
+
+    font-weight: bold;
+    animation: vcr-random 3s infinite;
+}
+
+@keyframes vcr-random {
+    0% {
+        text-shadow: 0.5px 0 rgba(255, 0, 0, 0.5), -0.5px 0 rgba(0, 255, 255, 0.5);
+        transform: translate(0);
+    }
+
+    2% {
+        text-shadow: 1.5px 0 rgba(255, 0, 0, 0.6), -1.5px 0 rgba(0, 255, 255, 0.6);
+        transform: translate(1px, 0);
+    }
+
+    4% {
+        text-shadow: -1px 0 rgba(255, 0, 0, 0.5), 1px 0 rgba(0, 255, 255, 0.5);
+        transform: translate(-1px, 0);
+    }
+
+    5% {
+        text-shadow: none;
+        transform: translate(0);
+    }
+
+
+    6% {
+        text-shadow: 2px 0 rgba(255, 0, 0, 0.3), -1px 0 rgba(0, 255, 255, 0.3);
+        opacity: 0.7;
+    }
+
+    8% {
+        text-shadow: none;
+        opacity: 1;
+    }
+
+    10%,
+    100% {
+        text-shadow: none;
+        transform: translate(0);
+        opacity: 1;
+    }
+} */
+
+.highlight {
+    border-radius: 6px;
+    background-color: #ff0;
+    padding: 3px;
+}
+
+.energy {
+    color: #0ad;
+    letter-spacing: 1px;
+}
+
+.color-s {
+    color: #04f;
+    letter-spacing: 1px;
+}
+
+.color-d {
+    color: #f03;
+    letter-spacing: 1px;
+}
+
+.color-p {
+    color: #067;
+    letter-spacing: 1px;
+}
+
+.spore {
+    color: #067;
+    letter-spacing: 1px;
+}
+
+.color-h {
+    color: #0b7;
+    letter-spacing: 1px;
+}
+
+.explode {
+    color: #d60;
+    letter-spacing: 1px;
+}
+
+[data-help] {
+    cursor: help;
+}
+
+button[data-help],
+button [data-help] {
+    cursor: pointer;
+}
+
+#hover-help {
+    display: none;
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    max-width: min(200px, calc(100vw - 16px));
+    margin: 0;
+    padding: 7px 10px;
+    color: #444;
+    background-color: rgb(255, 255, 255);
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    font: 14px/1.35 var(--font-ui);
+    pointer-events: none;
+}
+
+#hover-help:popover-open {
+    display: block;
+}
+
+#hover-help.hover-help-open {
+    display: block;
+}
+
+#hover-help[data-help-key="coupling"],
+#hover-help[data-help-key="orb-coupling"],
+#hover-help[data-help-key="mob-death"] {
+    max-width: min(330px, calc(100vw - 16px));
+}
+
+.hover-help-laser-path {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.hover-help-laser-path polyline {
+    fill: none;
+    stroke: #f02;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.45;
+}
+
+.hover-help-foam-bubbles {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.hover-help-foam-bubbles circle {
+    fill: rgba(0, 0, 0, 0.04);
+    stroke: #777;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.5;
+}
+
+.hover-help-foam-copy {
+    position: relative;
+    z-index: 1;
+}
+
+.hover-help-laser-copy {
+    position: relative;
+    z-index: 1;
+}
+
+.color-m {
+    color: hsl(253, 100%, 50%);
+    letter-spacing: 1px;
+}
+
+.color-g {
+    color: hsl(218, 80%, 40%);
+    letter-spacing: 1px;
+}
+
+.color-ammo {
+    color: #356;
+}
+
+.expend {
+    text-decoration: underline;
+    text-decoration-color: #f7b;
+    /* text-decoration-style: double; */
+    /* text-decoration-style: wavy; */
+    text-decoration-thickness: 0.16em;
+}
+
+.color-tier {
+    color: #006aff;
+}
+
+.color-choice {
+    display: inline-block;
+}
+
+.color-choice span {
+    display: inline-block;
+    animation: bounce 3s infinite;
+    transform-origin: bottom;
+}
+
+.color-choice span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.color-choice span:nth-child(2) {
+    animation-delay: 1s;
+}
+
+.color-choice span:nth-child(3) {
+    animation-delay: 2s;
+}
+
+@keyframes bounce {
+    0% {
+        transform: translateY(0);
+    }
+
+    15% {
+        transform: translateY(-2px);
+    }
+
+    30% {
+        transform: translateY(0);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.color-invulnerable {
+    color: #fff;
+    text-shadow: 0px 0px 7px #000;
+}
+
+.color-dark-matter {
+    color: #246;
+    text-shadow: 0px 0px 7px #246;
+}
+
+.color-wire {
+    /* font-family: 'Century Gothic', AppleGothic, 'URW Gothic L', sans-serif; */
+    /* color: rgba(0, 0, 0, 0.05);
+    -webkit-text-stroke: 1px #000;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    letter-spacing: 0px; */
+
+
+    text-decoration: #000 wavy underline 2px;
+    text-decoration-skip-ink: none;
+}
+
+.color-tokamak {
+    color: #5c3ab8;
+    font-weight: 100;
+    text-shadow: 0px -5px 9px rgb(255, 0, 204);
+}
+
+
+
+.color-dup {
+    font-variant: small-caps;
+    letter-spacing: 1px;
+    text-shadow: 1.5px -1.5px hsla(243, 100%, 38%, 0.2);
+}
+
+.color-death {
+    /* a faint ghost of the word floats above it, used for mob death tech */
+    color: #3e4458;
+    text-shadow: 0 -0.45em 0 rgba(95, 110, 170, 0.25);
+}
+
+.color-remove {
+    text-decoration: line-through;
+    /* letter-spacing: 2px; */
+    border-radius: 3px;
+    padding: 0px 3px;
+    background-color: hsl(255, 40%, 71%);
+    color: #fff;
+}
+
+.color-cloaked {
+    letter-spacing: 2px;
+    animation: cloak 9s linear infinite;
+    color: #000;
+}
+
+/* opacity only, so it runs on the GPU, 5s solid, 1s fade out, 2s hidden, 1s fade in */
+@keyframes cloak {
+    0%,
+    55.556%,
+    100% {
+        opacity: 1;
+    }
+
+    66.667%,
+    88.889% {
+        opacity: 0;
+    }
+}
+
+.color-laser {
+    color: #f02;
+    font-weight: 100;
+    letter-spacing: -0.8px;
+}
+
+.color-plasma {
+    color: #c0e;
+    letter-spacing: 1px;
+    background-color: rgba(132, 0, 255, 0.06);
+    padding: 2px;
+    border-radius: 9px;
+    letter-spacing: 1px;
+}
+
+.color-worm {
+    color: #fff;
+    text-shadow: 1px 0px 2px #234;
+}
+
+.color-portal span:nth-child(1) {
+    color: hsl(197, 100%, 42%);
+    background-color: hsla(197, 100%, 50%, 0.1);
+}
+
+.color-portal span:nth-child(2) {
+    color: hsl(29, 100%, 48%);
+    background-color: hsla(29, 100%, 50%, 0.1);
+}
+
+.color-print {
+    color: #567;
+    /* font-family: monospace; */
+    font-variant-caps: small-caps;
+    /* font-size: 1.3em; */
+}
+
+.color-defense {
+    background-color: hsla(227, 9%, 71%, 0.279);
+    padding: 2px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    font-weight: 100;
+}
+
+.color-bot {
+    font-variant: small-caps;
+    background-color: rgba(75, 125, 150, 0.06);
+    border: 0.1em solid #146;
+    color: #146;
+    padding: 0em 0.3em 0.08em 0.3em;
+    font-weight: 400;
+}
+
+.no-box {
+    border: none;
+    background-color: transparent;
+    padding: 0;
+}
+
+.block {
+    background-color: rgba(0, 0, 0, 0.1);
+    border: 0.1em solid #333;
+    padding: 0.5px;
+    font-weight: 100;
+}
+
+.color-cancel {
+    background-color: var(--card-color);
+    border: 0.15em #444 solid;
+    padding: 0.2em;
+    border-radius: 0.2em;
+    font-weight: 800;
+    font-size: 1em;
+}
+
+.color-junk {
+    letter-spacing: 1px;
+    font-family: Lucida Console, Courier, monospace;
+}
+
+.color-r {
+    color: #f7b;
+    letter-spacing: 1px;
+}
+
+.faded {
+    opacity: 0.7;
+    font-size: 90%;
+}
+
+.circle-grid-title {
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    display: inline-block;
+    margin-bottom: -0.45em;
+    margin-top: -0.3em;
+}
+
+.circle-grid {
+    width: 1.32em;
+    height: 1.32em;
+    border-radius: 50%;
+    display: inline-block;
+    margin-bottom: -0.3em;
+}
+
+.circle-grid-instant {
+    width: 1.15em;
+    height: 1.15em;
+    border-radius: 50%;
+    border: 0.18em solid hsl(255, 100%, 71%);
+    display: inline-block;
+    margin-bottom: -0.5em;
+    margin-top: -0.3em;
+    /* margin-bottom: -0.35em; */
+}
+
+.circle-grid-skin-eye {
+    width: 0.18em;
+    height: 0.18em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #fff;
+    border: 0.08em solid #222;
+    position: absolute;
+    top: 0.45em;
+    left: 0.9em;
+}
+
+.junk {
+    background-color: hsl(254, 44%, 75%);
+    border-radius: 25%;
+}
+
+.research-circle {
+    width: 0.9em;
+    height: 0.9em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: rgb(255, 134, 194);
+    /* rgb(255, 132, 193); */
+    border: 0.068em #fff solid;
+    opacity: 1;
+    margin-bottom: -0.1em;
+}
+
+.heal-circle {
+    width: 0.95em;
+    height: 0.95em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #0d9;
+    border: 0.05em #fff solid;
+    opacity: 0.85;
+    margin-bottom: -1px;
+}
+
+.ammo-circle {
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #467;
+    border: 0.05em #fff solid;
+    opacity: 0.95;
+    margin-bottom: -0.5px;
+}
+
+.coupling-circle {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #0ae;
+    border: 0.05em #fff solid;
+    margin-bottom: -0.5px;
+}
+
+.energy-circle {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #ff0;
+    border: 0.05em #000 solid;
+    margin-bottom: -0.5px;
+}
+
+.qubit-circle {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #fff;
+    border: 0.05em #000 solid;
+    margin-bottom: -0.5px;
+}
+
+.boost-circle {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #f03;
+    border: 0.05em #fff solid;
+    opacity: 0.9;
+    margin-bottom: -0.5px;
+}
+
+@keyframes pulse {
+    0% {
+        border-radius: 0%;
+    }
+
+    100% {
+        border-radius: 50%;
+    }
+}
+
+.field {
+    background-color: #0cf;
+}
+
+.tech {
+    background-color: hsl(255, 100%, 71%);
+}
+
+.gun {
+    background-color: rgb(0, 80, 218);
+}
+
+.heal {
+    background-color: #0d9;
+}
+
+.research {
+    background-color: rgb(255, 86, 171);
+}
+
+.color-speed {
+    display: inline-block;
+    transform: skew(-27deg);
+    /* font-weight: 400; */
+    color: rgb(0, 0, 0);
+    font-weight: 100;
+}
+
+.color-fire-rate {
+    display: inline-block;
+    transform: skew(-25deg);
+    color: #038;
+    font-weight: 800;
+}
+
+.color-randomize {
+    display: inline-block;
+    animation: randomize 4s linear infinite alternate;
+    transform-origin: bottom;
+    color: #555;
+}
+
+@keyframes randomize {
+
+    0%,
+    100% {
+        font-family: Arial;
+    }
+
+    20% {
+        font-family: Times New Roman;
+    }
+
+    40% {
+        font-family: Verdana;
+    }
+
+    60% {
+        font-family: Georgia;
+    }
+
+    80% {
+        font-family: Courier New;
+    }
+}
+
+.alt {
+    position: relative;
+    white-space: nowrap;
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+/* a copy of the word drifts under it, moved with transform so it runs on the GPU
+   instead of repainting a text-shadow every frame, needs data-text with the same words */
+.alt::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    line-height: normal;
+    pointer-events: none;
+    animation: alt 8s linear infinite alternate;
+}
+
+@keyframes alt {
+    0% {
+        transform: translateX(3px);
+    }
+
+    100% {
+        transform: translateX(-3px);
+    }
+}
+
+/* localization drop down, a details element because select options can't show orbs */
+.non-demolition-menu {
+    float: right;
+    border: 1px #333 solid;
+    border-radius: 0;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.non-demolition-menu summary {
+    list-style: none;
+    padding: 0 0.3em;
+}
+
+.non-demolition-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.non-demolition-menu summary::after {
+    content: " \25BE";
+}
+
+.non-demolition-menu[open] summary {
+    border-bottom: 1px #333 solid;
+}
+
+.non-demolition-option {
+    padding: 0.1em 0.3em;
+}
+
+.non-demolition-option:hover {
+    background-color: var(--hover-card-color);
+}
+
+.non-demolition-option-selected {
+    background-color: var(--le-on);
+}
+
+.flicker {
+    animation: flicker 4s linear infinite;
+}
+
+@keyframes flicker {
+    0% {
+        opacity: 1;
+    }
+
+    80% {
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.color-coupling {
+    text-shadow: 0px 0px 1.5px #0cf;
+    letter-spacing: 1px;
+    font-weight: 100;
+}
+
+.box {
+    padding: 3px 8px 3px 8px;
+    border: 2px solid #444;
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+.right {
+    text-align: right;
+}
+
+.lore {
+    animation: bgColor 3.5s linear infinite;
+}
+
+.lore-text {
+    animation: textColor 3s linear infinite;
+}
+
+.entanglement {
+    font-size: 1.1em;
+    font-weight: 100;
+    text-align: center;
+    letter-spacing: 10px;
+    border: none;
+    background-color: var(--card-color);
+}
+
+.flipX {
+    animation: 14s anim-flipX linear infinite;
+}
+
+@keyframes anim-flipX {
+    0% {
+        transform: rotateX(0.5turn);
+    }
+
+    50% {
+        transform: rotateX(1turn);
+    }
+
+    100% {
+        transform: rotateX(0.5turn);
+    }
+}
+
+@keyframes fieldColorCycle {
+    0% {
+        background-color: rgb(255, 255, 255)
+    }
+
+    100% {
+        background-color: rgb(0, 204, 255)
+    }
+}
+
+@keyframes techColorCycle {
+    0% {
+        background-color: hsl(253, 100%, 100%)
+    }
+
+    100% {
+        background-color: hsl(253, 100%, 90%)
+    }
+}
+
+@keyframes bgColor {
+    0% {
+        background-color: rgb(63, 218, 216)
+    }
+
+    10% {
+        background-color: rgb(47, 201, 226)
+    }
+
+    20% {
+        background-color: rgb(28, 127, 238)
+    }
+
+    30% {
+        background-color: rgb(95, 21, 242)
+    }
+
+    40% {
+        background-color: rgb(186, 12, 248)
+    }
+
+    50% {
+        background-color: rgb(251, 7, 217)
+    }
+
+    60% {
+        background-color: rgba(255, 0, 0)
+    }
+
+    70% {
+        background-color: rgb(255, 0, 0)
+    }
+
+    80% {
+        background-color: rgb(255, 154, 0)
+    }
+
+    90% {
+        background-color: rgb(208, 222, 33)
+    }
+
+    100% {
+        background-color: rgb(79, 220, 74)
+    }
+}
+
+@keyframes textColor {
+    0% {
+        color: rgb(63, 218, 216)
+    }
+
+    10% {
+        color: rgb(47, 201, 226)
+    }
+
+    20% {
+        color: rgb(28, 127, 238)
+    }
+
+    30% {
+        color: rgb(95, 21, 242)
+    }
+
+    40% {
+        color: rgb(186, 12, 248)
+    }
+
+    50% {
+        color: rgb(251, 7, 217)
+    }
+
+    60% {
+        color: rgba(255, 0, 0)
+    }
+
+    70% {
+        color: rgb(255, 0, 0)
+    }
+
+    80% {
+        color: rgb(255, 154, 0)
+    }
+
+    90% {
+        color: rgb(208, 222, 33)
+    }
+
+    100% {
+        color: rgb(79, 220, 74)
+    }
+}
+
+.link {
+    color: #000;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+/* 
+.fade-ins {
+    animation: 1.5s linear 1s fadeins;
+}
+
+@keyframes fadeins {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+} */
+.blurry-text {
+    user-select: none;
+    filter: blur(3.5px) contrast(1.4);
+}
+
+.blur-text {
+    color: transparent;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+.unblur {
+    color: transparent;
+    text-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
+    animation: 2.5s ease 0.5s normal forwards 1 unblur;
+}
+
+@keyframes unblur {
+    0% {
+        color: transparent;
+        text-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
+    }
+
+    100% {
+        /* font-weight: 800; */
+        color: #000;
+        text-shadow: 0 0 0px rgba(0, 0, 0, 0.5);
+    }
+}
+
+.fade-in {
+    opacity: 0;
+    animation: 2s ease 1.5s normal forwards 1 fadein;
+}
+
+.fade-in-fast {
+    opacity: 0;
+    animation: 1.5s ease 1s normal forwards 1 fadein;
+}
+
+@keyframes fadein {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes dash {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.draw-lines {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: dash 2.4s ease-in forwards;
+}
+
+.draw-lines-dash {
+    stroke-dasharray: 4;
+    stroke-dashoffset: 4;
+    animation: dash 2.4s ease-in forwards;
+}
+
+.draw-lines-o {
+    stroke-dasharray: 11;
+    stroke-dashoffset: 11;
+    animation: dash 2.4s ease-in forwards;
+}
+
+.draw-lines-g {
+    stroke-dasharray: 17;
+    stroke-dashoffset: 17;
+    animation: dash 2.4s ease-in forwards;
+}
+
+.draw-lines-box-1 {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: dash 5s ease-in forwards;
+    animation-delay: 0s;
+}
+
+.draw-lines-box-2 {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: dash 2.6s ease-in forwards;
+    animation-delay: 1s;
+}
+
+.draw-lines-box-3 {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: dash 1.15s ease-in forwards;
+    animation-delay: 1.55s;
+}
+
+.draw-lines3 {
+    stroke-dasharray: 3000;
+    stroke-dashoffset: 3000;
+    animation: dash 3.1s ease-in forwards;
+}
+
+.draw-lines4 {
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+    animation: dash 3.5s ease-in forwards;
+}
+
+
+
+.grid-container {
+    display: grid;
+    grid-template-columns: 0fr 5fr 0fr;
+    line-height: 150%;
+    background-color: #fff;
+    padding: 15px 0 14px 0;
+    border-radius: 0;
+}
+
+#choose-grid:has(.training-picker) {
+    display: block;
+    z-index: 13; /* above #splash-buttons */
+}
+
+#choose-grid:has(.training-picker),
+#level-pool {
+    position: fixed;
+    inset: 0;
+    transform: none;
+    margin: auto;
+    width: min(924px, calc(100% - 16px));
+    height: calc(100% - 36px);
+    max-height: none;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--le-on) transparent;
+    padding: 0 12px 12px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: var(--le-paper);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.45;
+    user-select: none;
+}
+
+#level-pool {
+    display: none;
+}
+
+#level-pool:popover-open {
+    display: block;
+}
+
+#level-pool.level-pool-open {
+    display: block;
+    z-index: 20;
+}
+
+.level-code-menu .color-var {
+    color: var(--le-code);
+}
+
+.level-code-menu .color-symbol {
+    color: var(--le-code-symbol);
+}
+
+.level-code-menu .le-comment {
+    color: var(--le-label);
+    font-style: italic;
+    font-size: 0.92em;
+}
+
+.level-code-menu .le-code-call:disabled {
+    color: var(--le-off);
+    cursor: default;
+}
+
+.level-code-menu .le-code-call:disabled:hover {
+    background-color: transparent;
+}
+
+.level-menu-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 -12px 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--le-rule);
+    background-color: var(--le-paper);
+}
+
+.level-menu-title > .color-var {
+    color: var(--le-ink);
+    font-size: 1.15em;
+    font-weight: 700;
+}
+
+.level-menu-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.level-menu-bar-right {
+    display: inline-flex;
+    align-self: stretch;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.level-menu-site {
+    margin-left: 2ch;
+}
+
+.level-menu-site-link {
+    color: var(--le-link);
+}
+
+.level-menu-site-link:hover {
+    text-decoration: underline;
+}
+
+.level-menu-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    width: 40px;
+    margin: -10px -12px -10px 0;
+    padding: 0;
+    border-left: 1px solid var(--le-rule);
+    border-radius: 0;
+    color: var(--le-label);
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.level-menu-close:hover {
+    color: var(--le-ink);
+}
+
+.training-picker-title,
+.level-pool-header {
+    margin: 18px 0 6px;
+}
+
+.level-menu-header + .training-picker-title,
+.level-menu-header + .level-pool-header {
+    margin-top: 12px;
+}
+
+.training-picker-title .color-var,
+.level-pool-header .color-var {
+    color: var(--le-ink);
+    font-weight: 600;
+}
+
+.training-picker-levels,
+.level-pool-zone {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    padding: 1px 0 0 1px;
+    border: none;
+    background-color: transparent;
+}
+
+@media (max-width: 560px) {
+    .training-picker-levels,
+    .level-pool-zone {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.training-picker-tutorial-levels {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+}
+
+/* each card draws its own 1px border collapsed onto its neighbors, so empty trailing slots stay transparent */
+.training-picker-level,
+.level-chip {
+    box-sizing: border-box;
+    margin: -1px 0 0 -1px;
+    padding: 0;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    overflow: hidden;
+    background-color: var(--card-color);
+    font: inherit;
+    font-size: 0.825em;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.training-picker-level {
+    color: #000;
+    cursor: pointer;
+}
+
+.training-picker-level:is(:hover, :focus-visible),
+.level-chip:is(:hover, :focus-visible) {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+
+.training-picker-level:is(:hover, :focus-visible) .level-chip-thumbnail + .level-chip-name,
+.level-chip:is(:hover, :focus-visible) .level-chip-thumbnail + .level-chip-name {
+    border-top-color: var(--le-on-bar);
+}
+
+.training-picker-level:focus-visible,
+.level-chip:focus-visible {
+    outline: 2px solid var(--le-on-bar);
+    outline-offset: -2px;
+}
+
+.difficulty-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+}
+
+.difficulty-option,
+.difficulty-confirm {
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    margin-top: -1px;
+    margin-right: -1px;
+    padding: 12px;
+    color: #222;
+    background-color: #fff;
+    font: inherit;
+    font-size: 0.8em;
+    line-height: 140%;
+    cursor: pointer;
+}
+
+.difficulty-option {
+    display: flex;
+    align-items: center;
+    text-align: left;
+}
+
+.difficulty-option-selected {
+    /* background-color: rgb(201, 227, 240); */
+    background-color: hsl(var(--difficulty-hue, 150), 30%, 85%);
+}
+
+.difficulty-option:hover:not(:disabled),
+.difficulty-confirm:hover:not(:disabled) {
+    background-color: #f3f3f3;
+}
+
+.difficulty-option-selected:hover:not(:disabled) {
+    background-color: hsl(var(--difficulty-hue, 150), 30%, 81%);
+}
+
+.difficulty-option-section {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.difficulty-option-section+.difficulty-option-section {
+    margin-top: calc(var(--choose-gap, 7px) - 1px);
+}
+
+.difficulty-option:disabled {
+    background-color: #eee;
+    cursor: default;
+}
+
+.difficulty-option:disabled>span {
+    opacity: 0.2;
+}
+
+.difficulty-confirm {
+    grid-column: 1 / -1;
+    position: relative;
+    overflow: visible;
+    /* justify-self: center; */
+    /* width: 450px; */
+    margin-top: calc(var(--choose-gap, 7px) - 2px);
+    font-size: 1em;
+    border-radius: 0;
+}
+
+.difficulty-readout {
+    grid-column: 1 / -1;
+    position: relative;
+    height: 18px;
+    margin-bottom: calc(var(--choose-gap, 7px) - 1px);
+    background-color: #fff;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.difficulty-readout-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    /* background-color: rgb(236, 230, 234); */
+    background-color: hsl(var(--difficulty-hue, 150), 30%, 85%);
+    /* background-color: rgb(0, 0, 0); */
+    transition: width 200ms ease;
+    pointer-events: none;
+}
+
+.difficulty-readout-record {
+    position: absolute;
+    top: -4px;
+    bottom: 0;
+    pointer-events: none;
+}
+
+.difficulty-readout-record::before {
+    content: "⚆";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    font-size: 33px;
+    line-height: 1;
+    color: #666;
+}
+
+.difficulty-option:focus-visible,
+.difficulty-confirm:focus-visible {
+    outline: 3px solid #58f;
+    outline-offset: -3px;
+}
+
+.tech-slider {
+    /* height: 0.5em; */
+    vertical-align: middle;
+    /* width: 13em; */
+    width: 70%;
+    padding-right: 0px;
+    padding-left: 0px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* pause menu copy of the difficulty power up grid
+the gaps show the border color through, so the lines are only between options and the details box is the outside border */
+.pause-details.pause-difficulty-grid {
+    display: grid;
+    gap: 1px;
+    font-size: 0.85em;
+    /* small enough that every option fits on one line at the narrowest pause column */
+    padding: 0px;
+    overflow: hidden;
+    background-color: var(--le-ink);
+}
+
+.pause-difficulty-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+}
+
+.pause-difficulty-option {
+    display: flex;
+    align-items: center;
+    padding: 4px 6px;
+    background-color: var(--card-color);
+    line-height: 130%;
+    white-space: normal;
+}
+
+/* an odd option out at the end of a section fills its row */
+.pause-difficulty-option:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.pause-difficulty-option>span {
+    opacity: 0.1;
+}
+
+.pause-difficulty-selected>span {
+    opacity: 1;
+}
+
+.pause-details {
+    background-color: var(--card-color);
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    padding: 7px;
+    margin-bottom: 10px;
+    /* box-shadow: 4px 4px 4px hsla(240, 0%, 17%, 0.14); */
+}
+
+.pause-var-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.pause-var-row > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.pause-var-section {
+    margin-top: 1.4em;
+}
+
+.pause-details.settings-code-drawer {
+    padding: 6px 6px 7px;
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+    line-height: 1.45;
+    user-select: none;
+}
+
+.pause-details.settings-code-drawer .le-prop {
+    padding-left: 1.2ch;
+}
+
+.pause-details.settings-code-drawer {
+    --le-code-pad: 2px;
+}
+
+.pause-details.settings-code-drawer .le-code-null {
+    color: var(--le-code-comment);
+}
+
+.pause-details.pause-control-drawer {
+    font-size: 0.95em;
+    line-height: 1.75;
+}
+
+.pause-details.pause-control-drawer .le-prop {
+    padding-left: 0.8ch;
+}
+
+.pause-control-drawer .control-bind {
+    gap: 0.5ch;
+    min-width: calc(11.5ch + 1.8125em);
+}
+
+.pause-control-drawer .control-key .le-comment {
+    margin-left: 0.7ch;
+}
+
+.pause-details.pause-control-drawer .le-prop.control-key {
+    display: flex;
+    align-items: baseline;
+    margin: 0 -3px;
+    padding: 0 3px 0 calc(0.8ch + 3px);
+}
+
+.pause-details.pause-control-drawer .le-comment {
+    font-size: 0.82em;
+}
+
+.pause-details.pause-control-drawer .key-input {
+    min-width: 1.8125em;
+    height: 1.65em;
+    padding: 0 0.44em;
+    border-radius: 5px;
+    font-size: 1em;
+}
+/* level editor, see js/level-editor.js
+the panels show while body has .level-editor, the HUD it replaces is hidden */
+/* blueprint theme, near gray drafting paper driven by --ui-hue (default 230) and --ui-chroma (default 1) */
+:root {
+    --le-ink: oklch(32.9% calc(0.0140 * var(--ui-chroma)) var(--ui-hue)); /* outlines, charcoal with a trace of theme hue */
+    --le-paper: oklch(92.6% calc(0.0054 * var(--ui-chroma)) var(--ui-hue)); /* gray with a barely there tint, the left panel and status bar */
+    --le-sheet: oklch(95.6% calc(0.0040 * var(--ui-chroma)) var(--ui-hue)); /* code views and the import code, a paler paper */
+    --le-title-bg: oklch(91.5% calc(0.0055 * var(--ui-chroma)) var(--ui-hue)); /* title page background and #fade-out */
+    --le-hover: var(--hover-card-color); /* the game's card hover */
+    --le-on: oklch(83.9% calc(0.0249 * var(--ui-chroma)) var(--ui-hue)); /* on, selected, and the current history step */
+    --le-on-hover: oklch(80.1% calc(0.0308 * var(--ui-chroma)) var(--ui-hue));
+    --le-on-ink: oklch(29.1% calc(0.0434 * var(--ui-chroma)) var(--ui-hue));
+    --le-on-bar: oklch(53.5% calc(0.0776 * var(--ui-chroma)) var(--ui-hue)); /* the edge on the selected row */
+    --le-on-status: oklch(78.9% calc(0.0352 * var(--ui-chroma)) var(--ui-hue)); /* --le-on on the gray status bar and pressed title keys */
+    --le-on-status-hover: oklch(75.2% calc(0.0385 * var(--ui-chroma)) var(--ui-hue));
+    --le-key-bg: oklch(90.5% calc(0.0163 * var(--ui-chroma)) var(--ui-hue)); /* keycaps in controls and hints */
+    --le-key-border: oklch(41.4% calc(0.0514 * var(--ui-chroma)) var(--ui-hue));
+    --le-key-ink: oklch(35.4% calc(0.0448 * var(--ui-chroma)) var(--ui-hue));
+    --le-autopilot-hover: oklch(82.8% calc(0.0194 * var(--ui-chroma)) var(--ui-hue));
+    --le-settings-comment: oklch(77.1% calc(0.0155 * var(--ui-chroma)) var(--ui-hue));
+    --le-label: oklch(52.5% calc(0.0156 * var(--ui-chroma)) var(--ui-hue));
+    /* the grays, darkest to lightest */
+    --le-soft: #555; /* secondary text, like the analysis' values */
+    --le-muted: #777; /* hints and explanations */
+    --le-faint: #999; /* ids, section titles, light outlines like the color swatch */
+    --le-off: #aaa; /* disabled, undone, and crossed out */
+    --le-rule: #bbb; /* light lines, the dashed line under a value, the code boxes */
+    --le-rule-light: #ccc; /* the lightest lines, disabled buttons and the history list */
+    --le-text-select: oklch(53.5% calc(0.0776 * var(--ui-chroma)) var(--ui-hue) / 0.3); /* --le-on-bar, see through */
+    /* code colors, the inspector and the js views share them, plain parts are charcoal and gray, values get the color */
+    --le-code: oklch(35.0% calc(0.0190 * var(--ui-chroma)) var(--ui-hue)); /* keys and plain code */
+    --le-code-symbol: oklch(69.1% calc(0.0174 * var(--ui-chroma)) var(--ui-hue)); /* { } : , faded */
+    --le-code-number: oklch(47.3% calc(0.1240 * var(--ui-chroma)) var(--ui-hue)); /* and true, false, null, a deeper --le-on */
+    --le-code-string: oklch(57.0% calc(0.1539 * var(--ui-chroma)) calc(var(--ui-hue) + 4)); /* string values */
+    --le-code-keyword: oklch(50.9% calc(0.0870 * var(--ui-chroma)) calc(var(--ui-hue) + 46)); /* analogous accent */
+    --le-code-call: oklch(30.6% calc(0.0179 * var(--ui-chroma)) var(--ui-hue)); /* bold */
+    --le-code-comment: oklch(69.1% calc(0.0174 * var(--ui-chroma)) var(--ui-hue));
+    /* the analysis and errors, a little muted, levelEditor.colors uses the same on the map */
+    --le-fix: #c62a2a;
+    --le-warn: #c26a00;
+    --le-note: var(--le-code-number);
+    --le-ok: #2f8a55;
+    --le-link: oklch(52.3% calc(0.1887 * var(--ui-chroma)) var(--ui-hue));
+    --le-status-height: calc(21px * 1.2); /* .le-status is 21px at zoom: 1.2, media rules below match its zoom */
+}
+.le-panel {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    max-height: calc(100vh - 80px); /* above the status bar */
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--le-on) transparent;
+    padding: 6px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: var(--card-color);
+    color: #000;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.35;
+    cursor: auto;
+    user-select: none;
+}
+
+body.level-editor .le-panel {
+    display: block;
+}
+
+/* the bar along the bottom, like VS Code's status bar, see renderStatus() */
+.le-status {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    zoom: 1.2; /* bigger, easier to read, it's 25px tall */
+    height: 21px;
+    padding: 0 0 0 10px; /* history on the right is flush with the window's edge */
+    align-items: center;
+    gap: 42px; /* tab hide, grid, zoom, tools, and the mouse on the left, issues and history on the right */
+    border-top: 1px solid var(--le-ink);
+    background-color: var(--le-paper);
+    color: #000;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    cursor: auto;
+    user-select: none;
+}
+
+body.level-editor .le-status {
+    display: flex;
+}
+
+/* smaller screens shrink the status bar, each step starts just before the size before it would squeeze out the mouse's x, y,
+   measured with a long x, y (-12345, -12345) and issues count (12 fix · 12 warn), the gaps close up first, then the text shrinks */
+@media (max-width: 1199px) {
+    .le-status {
+        gap: 18px; /* needs 1035px */
+    }
+}
+
+@media (max-width: 1049px) {
+    :root {
+        --le-status-height: 21px;
+    }
+    .le-status {
+        zoom: 1;
+        gap: 20px; /* needs 877px */
+    }
+}
+
+@media (max-width: 889px) {
+    :root {
+        --le-status-height: calc(21px * 0.9);
+    }
+    .le-status {
+        zoom: 0.9;
+        gap: 16px; /* needs 759px */
+        padding-left: 6px;
+    }
+}
+
+@media (max-width: 774px) {
+    :root {
+        --le-status-height: calc(21px * 0.8);
+    }
+    .le-status {
+        zoom: 0.8;
+        gap: 12px; /* needs 660px */
+    }
+}
+
+@media (max-width: 674px) {
+    :root {
+        --le-status-height: calc(21px * 0.7);
+    }
+    .le-status {
+        zoom: 0.7;
+        gap: 10px; /* needs 573px */
+    }
+}
+
+.le-status-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.le-status-icon {
+    flex: none;
+}
+
+/* the magnifying glass is a button with no box, it goes to the level's zoom */
+.le-button.le-icon-button {
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+/* the browser wouldn't save, stays until a save works */
+.le-status-unsaved {
+    margin-right: 8px;
+    border-color: var(--le-fix);
+    color: var(--le-fix);
+    font-weight: bold;
+}
+
+.le-status-unsaved[hidden] {
+    display: none;
+}
+
+.le-status-right {
+    margin-left: auto;
+}
+
+.le-status-item.le-segment {
+    gap: 0;
+}
+
+/* a short window cuts text off instead of wrapping it to a second line */
+.le-status,
+.le-status * {
+    white-space: nowrap;
+}
+
+.le-status {
+    overflow: hidden;
+}
+
+.le-status .le-button {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: clip;
+}
+
+/* the status bar's buttons run its full height, flush with the top line and the bottom of the window, so only their sides draw lines */
+.le-status-item,
+.le-status-item>.le-segment {
+    align-self: stretch;
+}
+
+.le-status-item>.le-button:not(.le-icon-button),
+.le-status-item>.le-segment>.le-button {
+    align-self: stretch;
+    padding-left: 10px; /* wider to match, the same shape as before they were stretched */
+    padding-right: 10px;
+    border-top: none;
+    border-bottom: none;
+}
+
+/* icon buttons joined to text buttons, ghost after fit and the ruler after snap, the icon centered */
+.le-status-item>.le-segment>[data-command="ghost"],
+.le-status-item>.le-segment>[data-command="ruler"] {
+    display: flex;
+    align-items: center;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+.le-status-item>.le-history-box>[data-command="undo"],
+.le-status-item>.le-history-box>[data-command="redo"] {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+/* the drawings grow with the buttons, the same width kept from their viewBox */
+.le-status .le-segment .le-tool-icon {
+    width: auto;
+    height: 15px;
+}
+
+/* borderless flat inline number inputs in the status bar, flush with the bar's height */
+.le-status .le-number {
+    box-sizing: border-box;
+    align-self: stretch;
+    padding: 0 4px;
+    border: none;
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.55);
+    color: var(--le-code-number);
+    text-align: center;
+}
+
+.le-status .le-number:hover {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+.le-status .le-number:focus {
+    outline: none;
+    background-color: #fff;
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+.le-status .le-key-cap .key-input-train {
+    line-height: 1.15;
+}
+
+.le-status input,
+.le-status .le-label {
+    flex: none;
+}
+
+.le-status-item .le-label {
+    min-width: 0;
+}
+
+.le-status-mouse {
+    display: flex;
+    flex: 0 10000 110px; /* fixed, so the bar doesn't move as the mouse does, a narrow bar squeezes it out before the buttons get cut off */
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-mono);
+}
+
+.le-status-mouse-x,
+.le-status-mouse-y {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.le-status-mouse-x {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.le-status-mouse-comma {
+    flex: none;
+    white-space: pre;
+}
+
+/* tab hide, on the far left, clicking it hides the panels too */
+.le-status-tab {
+    flex: none;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--le-soft);
+    font: inherit;
+    cursor: pointer;
+}
+
+.le-status-problems {
+    font-family: var(--font-mono);
+}
+
+.le-status-problems.le-status-fix {
+    color: var(--le-fix);
+}
+
+/* the in game console sits above the status bar */
+body.level-editor #text-log {
+    bottom: 36px;
+}
+
+/* the explorer's search, sits on the same row as the hide and lock column titles */
+.le-explore-search {
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    margin-right: 4px;
+    padding: 2px 5px;
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-paper);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.le-explore-search:hover {
+    background-color: var(--le-sheet);
+}
+
+.le-explore-search:focus {
+    outline: none;
+    background-color: var(--le-sheet);
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+.le-explore-search::placeholder {
+    color: var(--le-muted);
+}
+
+.le-align-icon {
+    display: block;
+    margin: 0 auto;
+}
+
+/* the simulation menu's top row: seed and test split the row, flush with the menu's outline and the grid below */
+.le-test-settings {
+    margin-bottom: 0;
+    border-bottom-width: 0;
+}
+
+.le-test-settings>.le-button.le-run { /* the extra class so it wins over .le-button.le-run further down */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 2px; /* taller than the other buttons' 4px, easier to hit */
+    white-space: nowrap;
+}
+
+.le-run-label {
+    flex: 1;
+    text-align: center;
+}
+
+.le-test-settings>.le-button.le-run .le-key-cap {
+    margin-right: 2px;
+}
+
+/* cut, copy, and paste's keys under the inspector's delete */
+.le-hotkeys .le-key-cap {
+    font-size: 15px;
+}
+
+/* the top of the info box, like a header */
+.le-hotkeys {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.le-hotkey-group {
+    display: flex;
+    gap: 10px;
+}
+
+/* a key cap that's a button, clicking it does what the key does */
+.le-hotkey {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.le-hotkey:hover strong {
+    filter: brightness(0.92);
+}
+
+.le-hotkey:active strong {
+    transform: translateY(1px);
+}
+
+/* full test is the main button, a little taller and bigger, quick test was beside it */
+.le-run .le-button,
+.le-button.le-run {
+    padding: 4px 2px;
+    font-size: 1.08em;
+}
+
+.le-hotkey[data-command="delete"]:hover strong {
+    border-color: var(--le-fix);
+    color: var(--le-fix);
+}
+
+/* the inspector's js view, the lines this element writes in export JS */
+/* edit and revert, flush above the code, and the box an element's code is typed into, the same place and size as the code */
+.le-code-buttons {
+    margin-top: 8px;
+}
+
+.le-actions+.le-code-buttons { /* right under the action rows, one box */
+    margin-top: 0;
+    border-top: none;
+}
+
+.le-code-buttons+.le-js-view {
+    margin-top: 0;
+}
+
+/* the code colors, see --le-code */
+.le-js-view {
+    color: var(--le-code);
+}
+
+.le-hl-comment {
+    color: var(--le-code-comment);
+    font-style: italic;
+}
+
+.le-hl-string {
+    color: var(--le-code-string);
+}
+
+.le-hl-number { /* and true, false, null */
+    color: var(--le-code-number);
+}
+
+.le-hl-keyword {
+    color: var(--le-code-keyword);
+    font-weight: bold;
+}
+
+.le-hl-call {
+    color: var(--le-code-call);
+    font-weight: bold;
+}
+
+/* the inspector's keys and symbols, the game's console colors elsewhere */
+.le-panel .color-var {
+    color: var(--le-code);
+}
+
+.le-panel .color-symbol {
+    color: var(--le-code-symbol);
+}
+
+/* the code panel's error line, under its name */
+.le-panel-error {
+    margin-top: 6px;
+}
+
+/* the level info box's list of code pieces and elements with edited code, each a link that selects it */
+.le-code-link {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    padding: 1px 4px;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.le-code-link span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.le-code-link:hover {
+    background-color: var(--le-hover);
+}
+
+.le-code-link-error {
+    color: var(--le-fix);
+}
+
+/* the settings while edited code runs instead */
+.le-js-view { /* the bottom of the inspector, out to its edges, a slightly darker region with no lines */
+    margin: 8px -6px -6px;
+    padding: 6px 8px;
+    max-height: 300px;
+    overflow: auto;
+    background-color: var(--le-sheet);
+    border: none;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+/* tab hides the panels, a hint says how to get them back */
+body.level-editor.le-panels-hidden .le-panel,
+body.level-editor.le-panels-hidden .le-status {
+    display: none;
+}
+
+.le-hint {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    left: 10px; /* where tab hide was in the status bar */
+    bottom: 10px;
+    padding: 2px 8px;
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.6);
+    color: var(--le-muted);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+body.level-editor.le-panels-hidden .le-hint {
+    display: block;
+}
+
+/* full test with the panels hidden says esc stops it, in the top left where the panels were */
+body.level-editor .le-hint.le-stop-hint {
+    display: none;
+    top: 10px;
+    bottom: auto;
+}
+
+body.level-editor.le-panels-hidden.le-full-test .le-hint.le-stop-hint {
+    display: block;
+}
+
+body.level-editor:not(.le-invincible) .le-hint.le-stop-hint { /* under the health bar, invincible hides it */
+    top: 46px;
+}
+
+/* the pause menu covers the left and right panels, so they hide while it's open, see build.pauseGrid() */
+body.level-editor.pause-open .le-panel,
+body.level-editor.pause-open .le-status,
+body.level-editor.pause-open .le-hint,
+body.level-editor.pause-open .le-hint.le-stop-hint {
+    display: none;
+}
+
+/* explorer: search + hide/lock header row, flat entrance/exit, then folded groups with quiet dot-matrix cells, see explorerHtml() */
+.le-explore-head,
+.le-explorer {
+    --le-explore-col: 26px;
+}
+
+.le-explore-head {
+    display: flex;
+    align-items: center;
+    padding-bottom: 4px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--le-rule-light);
+}
+
+.le-explore-status {
+    margin-bottom: 2px;
+}
+
+.le-button.le-explore-clear {
+    max-width: 100%;
+    padding: 0 3px;
+    border: none;
+    background: transparent;
+    color: var(--le-on-ink);
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.le-button.le-explore-clear:hover {
+    background-color: var(--le-on);
+}
+
+.le-explore-col {
+    flex: none;
+    width: var(--le-explore-col);
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.2;
+    color: var(--le-label);
+}
+
+.le-explore-group>summary {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-height: 20px;
+    font-size: 13px;
+    margin: 0;
+    padding: 0;
+}
+
+.le-explore-type {
+    flex: 1;
+    min-width: 0;
+    padding: 1px 0;
+}
+
+.le-explore-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    padding-left: 12px;
+}
+
+.le-explorer>.le-explore-row {
+    padding-left: 0;
+}
+
+.le-explorer>.le-explore-row+.le-explore-group {
+    margin-top: 3px;
+}
+
+.le-explore-row:hover,
+.le-explore-group>summary:hover {
+    background-color: var(--le-hover);
+}
+
+.le-explore-row.le-selected {
+    background-color: var(--le-on);
+    box-shadow: inset 2px 0 0 var(--le-on-bar);
+}
+
+.le-explore-row.le-selected:hover {
+    background-color: var(--le-on-hover);
+}
+
+.le-explore-row.le-selected .le-explore-name {
+    color: var(--le-on-ink);
+}
+
+.le-button.le-explore-name {
+    flex: 1;
+    padding: 1px 2px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    border: none;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.le-button.le-explore-name:hover {
+    background: none;
+}
+
+.le-explore-row.le-is-hidden>.le-explore-name,
+.le-explore-group>summary.le-is-hidden>.le-explore-type {
+    color: var(--le-muted);
+    text-decoration: line-through;
+}
+
+.le-explore-row.le-is-locked>.le-explore-name,
+.le-explore-group>summary.le-is-locked>.le-explore-type {
+    color: var(--le-soft);
+}
+
+.le-button.le-explore-toggle,
+.le-explore-blank {
+    flex: none;
+    width: var(--le-explore-col);
+    min-height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.le-explore-group>summary>.le-button.le-explore-toggle,
+.le-explore-group>summary>.le-explore-blank {
+    min-height: 20px;
+}
+
+.le-explore-blank {
+    color: var(--le-rule-light);
+    font-size: 10px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.le-explore-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--le-rule);
+}
+
+.le-explore-toggle .le-explore-icon {
+    display: none;
+}
+
+.le-button.le-explore-toggle.le-partial .le-explore-dot {
+    width: 6px;
+    height: 6px;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--le-on-bar);
+}
+
+.le-button.le-explore-toggle:hover,
+.le-button.le-explore-toggle:focus-visible {
+    background-color: color-mix(in oklch, var(--le-on) 45%, transparent);
+    color: var(--le-ink);
+}
+
+.le-button.le-explore-toggle:focus-visible {
+    outline: 1px solid var(--le-on-bar);
+    outline-offset: -1px;
+}
+
+.le-button.le-explore-toggle:hover .le-explore-dot,
+.le-button.le-explore-toggle:focus-visible .le-explore-dot,
+.le-button.le-explore-toggle.le-inherited .le-explore-dot,
+.le-button.le-explore-toggle.le-on .le-explore-dot {
+    display: none;
+}
+
+.le-button.le-explore-toggle:hover .le-explore-icon,
+.le-button.le-explore-toggle:focus-visible .le-explore-icon,
+.le-button.le-explore-toggle.le-inherited .le-explore-icon,
+.le-button.le-explore-toggle.le-on .le-explore-icon {
+    display: block;
+}
+
+.le-button.le-explore-toggle.le-inherited {
+    color: var(--le-muted);
+    background-color: color-mix(in oklch, var(--le-on) 28%, transparent);
+}
+
+.le-button.le-explore-toggle.le-inherited:hover {
+    color: var(--le-on-ink);
+    background-color: color-mix(in oklch, var(--le-on) 55%, transparent);
+}
+
+.le-button.le-explore-toggle.le-on {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+
+.le-button.le-explore-toggle.le-on:hover {
+    background-color: var(--le-on-hover);
+}
+
+.le-explore-group>summary+.le-explore-row {
+    margin-top: 2px;
+}
+
+.le-explore-group[open] {
+    margin-bottom: 3px;
+}
+
+.le-status .le-history-box {
+    flex: none;
+}
+
+body.level-editor:not(.le-export-guns) #guns,
+body.level-editor #field,
+body.level-editor #right-HUD,
+body.level-editor #right-HUD-constraint {
+    display: none !important;
+}
+
+/* invincible: no health or defense bars, nothing can hurt the player, the left panel goes up where they were */
+body.level-editor.le-invincible #health,
+body.level-editor.le-invincible #health-bg,
+body.level-editor.le-invincible #defense-bar {
+    display: none !important;
+}
+
+body.level-editor.le-invincible #level-editor-left {
+    top: 0;
+    border-top: none;
+    max-height: calc((100vh - var(--le-status-height) + 1px) / 1.1); /* top to status bar, before the 1.1 zoom */
+}
+
+.le-panel ::selection {
+    background-color: var(--le-text-select);
+}
+
+/* under the health bar, blueprint paper, flush with the left edge like the pause menu, the open menus inside are the lighter card color */
+#level-editor-left {
+    zoom: 1.1; /* everything in it 10% bigger, easier to read, top, left, and sizes are before the zoom */
+    top: 40px;
+    left: 0;
+    width: 260px; /* 8px wider for the padding, so the menus inside keep their width */
+    max-height: calc((100vh - var(--le-status-height) + 1px) / 1.1 - 40px); /* 40px top to status bar, before the 1.1 zoom */
+    padding: 10px;
+    border: 1px solid var(--le-ink);
+    border-left: none;
+    border-radius: 0;
+    background-color: var(--le-paper);
+}
+
+#level-editor-right {
+    top: 0;
+    right: 0;
+    width: 270px;
+    max-height: calc(100vh - var(--le-status-height) + 1px);
+    border: 1px solid var(--le-ink);
+    border-top: none;
+    border-right: none;
+    border-radius: 0;
+    font-family: var(--font-mono);
+}
+
+/* like the pause menu's left column, no lines between menus, an open one's inside is a box */
+.le-section+.le-section {
+    margin-top: 4px;
+}
+
+.le-panel summary {
+    cursor: pointer;
+    color: #000;
+    margin-bottom: 3px;
+}
+
+.le-details {
+    background-color: var(--card-color); /* lighter than the gray panel around it */
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    padding: 7px;
+    margin-bottom: 6px;
+}
+
+/* one wide button, like add code's + code */
+.le-grid.le-one {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* difficulty has no orb, it's a black circle in the level */
+.le-difficulty-icon {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 50%;
+    background-color: #000;
+    margin-bottom: -0.1em;
+}
+
+.le-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+}
+
+.le-row+.le-row {
+    margin-top: 4px;
+}
+
+.le-fill {
+    flex: 1;
+}
+
+.le-label {
+    min-width: 34px;
+    color: var(--le-label);
+}
+
+.le-button {
+    padding: 1px 6px;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: #fff;
+    color: #000;
+    font: inherit;
+    line-height: 1.35;
+}
+
+.le-button:hover {
+    background-color: var(--le-hover);
+}
+
+.le-button:disabled {
+    border-color: var(--le-rule-light);
+    color: var(--le-off);
+    background-color: #fff;
+}
+
+/* on is lavender gray, see --le-on */
+.le-button.le-on {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+.le-button.le-on:hover {
+    background-color: var(--le-on-hover);
+}
+
+/* quick test and full test's play is a green outline and stop a red one, the same size, unlike the menus' black arrows */
+.le-play,
+.le-stop {
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.15em;
+    vertical-align: -0.08em;
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+
+.le-play {
+    stroke: #1a9c3c;
+}
+
+.le-stop {
+    stroke: var(--le-fix);
+}
+
+.le-history-box [data-command="undo"],
+.le-history-box [data-command="redo"] {
+    display: flex;
+    align-items: center;
+    padding: 2px 5px;
+}
+
+/* the status bar is gray, not white, so its on buttons get a deeper lavender to look the same */
+.le-status .le-button.le-on {
+    background-color: var(--le-on-status);
+}
+.le-status .le-button.le-on:hover {
+    background-color: var(--le-on-status-hover);
+}
+
+.le-tool-icon {
+    display: block;
+}
+
+/* joined buttons, one is on */
+.le-segment {
+    display: inline-flex;
+}
+
+.le-segment .le-button {
+    border-radius: 0;
+}
+
+/* the line between two buttons is the left one's, a hidden one before it doesn't count, like the code panel's apply after the hidden import */
+.le-segment .le-button:not([hidden])~.le-button {
+    border-left: none;
+}
+
+/* the joined buttons share one outline, a greyed out one like redo keeps it so the line into history stays dark */
+.le-segment .le-button:disabled {
+    border-color: var(--le-ink);
+}
+
+/* buttons packed together like the level pool, each draws the line on its right and bottom into the 1px gaps */
+.le-grid,
+.le-shapes {
+    --le-line: var(--le-ink);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    border: 1px solid var(--le-line);
+}
+
+.le-grid .le-button,
+.le-shapes .le-button,
+.le-grid>.le-pair {
+    border: none;
+    box-shadow: 1px 0 0 var(--le-line), 0 1px 0 var(--le-line);
+}
+
+.le-grid .le-button {
+    padding: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.le-add-box {
+    --le-pad: 0px;
+}
+
+.le-add-box> :first-child {
+    border-top-width: 0;
+}
+
+.le-add-box> :last-child {
+    border-bottom-width: 0;
+}
+
+/* the add menu's element, power up, and mob buttons, the open one's list is under them, and levels in load */
+.le-load-group>summary { /* the size of the buttons above it, not a menu title */
+    margin: 0;
+    padding: 2px 7px;
+    font-size: 1em;
+    background-color: #fff;
+}
+
+.le-load-group>summary:hover {
+    background-color: var(--le-hover);
+}
+
+.le-load-group[open]>summary { /* tinted like an on button, so it shows it's open and where each list starts */
+    border-bottom: 1px solid var(--le-ink);
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+
+.le-load-group[open]>summary:hover {
+    background-color: var(--le-on-hover);
+}
+
+.le-add-list .le-load-header {
+    margin: 0;
+    padding: 3px 7px 1px;
+}
+
+.le-grid .le-button.le-add-tab {
+    padding-left: 4px;
+    text-align: left;
+}
+
+/* sub-menu arrows (add tabs, explorer groups, load's levels), smaller than the parent menu arrows */
+.le-explore-group>summary,
+.le-load-group>summary {
+    list-style: none;
+}
+
+.le-explore-group>summary::-webkit-details-marker,
+.le-load-group>summary::-webkit-details-marker {
+    display: none;
+}
+
+.le-add-tab::before,
+.le-explore-group>summary::before,
+.le-load-group>summary::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    margin-right: 6px;
+    border-style: solid;
+    border-color: transparent;
+    border-left-color: currentColor;
+    border-width: 3.5px 0 3.5px 6px;
+    vertical-align: 0.5px;
+}
+
+.le-add-tab.le-on::before,
+.le-explore-group[open]>summary::before,
+.le-load-group[open]>summary::before {
+    margin-right: 5px;
+    border-color: transparent;
+    border-top-color: currentColor;
+    border-width: 6px 3.5px 0;
+    vertical-align: 1px;
+}
+
+/* while one list is open the other tabs fade so the open one stands out, hovering one brings it back */
+.le-grid:has(> .le-add-tab.le-on)>.le-add-tab:not(.le-on):not(:hover) {
+    color: var(--le-faint);
+}
+
+.le-add-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 1px;
+}
+
+.le-add-list>.le-add-grid:last-child {
+    border-bottom-width: 0;
+}
+
+.le-add-list>.le-add-grid:first-child { /* the list's line is its top line */
+    border-top-width: 0;
+}
+
+.le-grid .le-button.le-add-item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 20px;
+    padding: 1px 4px;
+    font-size: 11px;
+    text-align: left;
+}
+
+.le-add-item span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* levels, edge to edge like the add menu's lists, the bottom of load, n-vote is on its title's row */
+.le-details:has(.le-load-group) {
+    overflow: hidden;
+}
+
+.le-load:has(>.le-load-group) {
+    margin-top: 0;
+}
+
+.le-load-group {
+    margin-bottom: calc(-1 * var(--le-pad));
+}
+
+.le-load-group>summary {
+    margin: 0 calc(-1 * var(--le-pad));
+}
+
+.le-load-group>.le-load-grid:last-child {
+    border-bottom-width: 0;
+}
+
+/* the help menu's guide */
+.le-help summary {
+    margin: 2px 0;
+}
+
+.le-help-text {
+    margin: 2px 0 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--le-ink);
+    user-select: text;
+}
+
+.le-help-text p {
+    margin: 4px 0;
+}
+
+.le-help-text ol,
+.le-help-text ul {
+    margin: 4px 0;
+    padding-left: 18px;
+}
+
+.le-help-text li+li {
+    margin-top: 3px;
+}
+
+.le-help-text code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+/* an empty line between n-gon, community, training, and testing */
+.le-load-group .le-load-header {
+    margin-top: 16px;
+}
+
+.le-load-group .le-load-header:first-of-type {
+    margin-top: 4px;
+}
+
+.le-grid.le-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* the simulation menu's time row, stop time a third, the four speeds share the rest */
+.le-grid.le-time { /* six columns, stop time spans two, so each pair is a third with the gap inside it, lined up with the 3 column grids */
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.le-grid.le-time>[data-command="timeStop"] {
+    grid-column: span 2;
+}
+
+/* export/import's buttons, new, import, and export a third each, fork and add to level pool a half */
+.le-grid.le-sixths {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.le-grid.le-sixths .le-button.le-third {
+    grid-column: span 2;
+}
+
+.le-grid.le-sixths .le-button.le-half {
+    grid-column: span 3;
+}
+
+/* the inspector's bottom buttons, each line split evenly however many there are */
+.le-grid.le-even {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+}
+
+.le-actions {
+    margin-top: 6px;
+}
+
+.le-shapes+.le-grid {
+    margin-top: 4px;
+}
+
+/* the main row and the rest in add mobs and add power ups, one box */
+.le-grid+.le-grid {
+    border-top: none;
+}
+
+/* buttons and lists out to the outline of the menu or inspector they're in, after .le-grid so their borders win, its border is their side lines
+   -x reaches the sides, -top and -bottom also the top or bottom, rounded like its inside corners */
+.le-details {
+    --le-pad: 7px;
+    --le-inner-radius: 0px;
+}
+
+#level-editor-right {
+    --le-pad: 6px;
+    --le-inner-radius: 0px;
+}
+
+.le-flush-x {
+    margin-left: calc(-1 * var(--le-pad));
+    margin-right: calc(-1 * var(--le-pad));
+}
+
+.le-flush-x.le-grid,
+.le-flush-x.le-shapes,
+.le-flush-x .le-grid {
+    border-left-width: 0;
+    border-right-width: 0;
+}
+
+.le-flush-top {
+    margin-top: calc(-1 * var(--le-pad));
+    border-top-width: 0;
+    border-radius: var(--le-inner-radius) var(--le-inner-radius) 0 0;
+    overflow: hidden;
+}
+
+.le-flush-bottom {
+    margin-bottom: calc(-1 * var(--le-pad));
+    border-bottom-width: 0;
+    border-radius: 0 0 var(--le-inner-radius) var(--le-inner-radius);
+    overflow: hidden;
+}
+
+.le-flush-bottom>.le-grid:last-child { /* rows inside, like the inspector's action rows, the outline is the last one's bottom line */
+    border-bottom-width: 0;
+}
+
+.le-orb {
+    display: inline-block;
+    margin-right: 0.3em;
+    font-size: 0.85em;
+}
+
+.le-orb .circle-grid {
+    margin-bottom: -0.3em;
+}
+
+.le-tall .le-button {
+    line-height: 1.2;
+    padding: 2px 1px 3px;
+}
+
+.le-tall .le-orb {
+    margin: 0 0.08em;
+}
+
+/* the power ups a button can be, written like an array */
+.le-options {
+    color: var(--le-faint);
+}
+
+/* the mob, boss, and 2nd boss buttons' example pictures, in a line like the power up buttons' orbs */
+.le-mob-examples {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+}
+
+.le-mob-examples .le-mob-icon {
+    margin: 0;
+}
+
+.le-block-icon {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.6em;
+    margin-bottom: -0.05em;
+    background-color: rgba(140, 140, 140, 0.85);
+}
+
+/* a code element, written out, click it to edit */
+.le-code-view {
+    max-height: 320px;
+    margin: 4px 0;
+    padding: 4px;
+    overflow: auto;
+    border: 1px solid var(--le-rule-light);
+    background-color: #fff;
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: pre;
+    cursor: text;
+}
+
+/* mob and boss pools, the options show mob pictures where the browser lets a select hold more than text */
+.le-rich-list,
+.le-rich-list::picker(select) {
+    appearance: base-select;
+}
+
+.le-rich-list::picker(select) {
+    min-width: max-content;
+    max-height: 60vh;
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    background-color: #fff;
+}
+
+.le-rich-list option {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 6px;
+}
+
+.le-rich-list option:hover,
+.le-rich-list option:focus-visible {
+    background-color: var(--le-hover);
+}
+
+.le-rich-list option::checkmark {
+    display: none;
+}
+
+.le-mob-icon {
+    flex: none;
+    display: block;
+    margin-right: 4px;
+}
+
+/* preset shapes, each button is a little drawing of its shape */
+.le-shapes {
+    grid-template-columns: repeat(7, 1fr);
+}
+
+/* the row above the list buttons: the last four picked from the lists, it starts as fill, draw path, exit fill, and text */
+.le-shapes.le-draws {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.le-add-box>.le-shapes+.le-grid,
+.le-add-box>.le-grid+.le-draws {
+    margin-top: 0;
+    border-top: none;
+}
+
+.le-button.le-recent-add {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.le-recent-add .le-mob-icon,
+.le-recent-add .le-orb {
+    margin: 0;
+}
+
+.le-recent-name {
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.le-shapes+.le-shapes {
+    border-top: none;
+}
+
+.le-button.le-shape {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 0;
+    color: #444;
+}
+
+/* a command's key, on the right of a row or a menu title */
+.le-key-cap {
+    font-size: 12px;
+}
+
+.le-panel summary .le-key-cap {
+    float: right;
+}
+
+.le-number {
+    width: 40px;
+    padding: 1px 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.le-load {
+    margin-top: 4px;
+}
+
+/* the bottom row of load: levels' title is the left third, the fan site for sharing levels the right two thirds, over the title's row so levels' lists still open full width under both */
+.le-load-bottom {
+    position: relative;
+}
+
+.le-load-bottom .le-load-group>summary {
+    box-sizing: border-box;
+    width: calc((100% + 2 * var(--le-pad) - 2px) / 3); /* a third like new and import above, after the grid's 2 gaps */
+    line-height: 1.35;
+}
+
+.le-site-link {
+    position: absolute;
+    top: 0;
+    right: calc(-1 * var(--le-pad));
+    box-sizing: border-box;
+    width: calc((100% + 2 * var(--le-pad) - 2px) * 2 / 3 + 2px); /* the other two thirds and both gaps, its left line in the first gap */
+    height: calc(1.35em + 4px); /* as tall as levels' title */
+    border-width: 0 0 0 1px; /* the line between it and levels */
+    padding: 2px var(--le-pad);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    color: #000;
+}
+
+.le-load-bottom:has(.le-load-group[open]) .le-site-link {
+    height: calc(1.35em + 5px);
+    border-bottom-width: 1px; /* the line under levels' open title goes under it too */
+}
+
+.le-site-link>span {
+    white-space: nowrap;
+}
+
+.le-site-link .site-link-name {
+    color: var(--le-link);
+}
+
+.le-site-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--le-label);
+    font-size: 0.85em;
+}
+
+.le-load .le-label {
+    margin: 4px 0 2px;
+}
+
+.le-load-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+/* a note on the right of a menu's title, like load's storage used */
+.le-panel summary:has(>.le-summary-note) {
+    position: relative;
+}
+
+.le-section:not([open])>summary>.le-summary-note { /* only while its menu is open, it sits over the menu */
+    display: none;
+}
+
+.le-summary-note {
+    position: absolute; /* not a float, a float hangs below the title and squeezes the menu's box */
+    right: 10px;
+    bottom: calc(0.15em - 7px); /* lower than the title's line, just above the menu under it */
+    z-index: 1;
+}
+
+.le-storage {
+    font-size: 11px;
+    color: var(--le-faint);
+}
+
+.le-storage-full {
+    color: var(--le-fix);
+}
+
+.le-load-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* the local levels, one to a row with its delete button on the right, flush with the menu's top and sides and the buttons under them, rows share a line */
+.le-load-pairs {
+    --le-line: var(--le-ink);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: calc(-1 * var(--le-pad)) calc(-1 * var(--le-pad)) 0;
+    border-bottom: 1px solid var(--le-line);
+}
+
+.le-load:has(>.le-load-pairs) {
+    margin-top: 0;
+}
+
+/* add and load each have two rounded boxes with the panel's gray between them */
+.le-details:has(>.le-add-box),
+.le-details:has(>.le-load-box) {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+.le-add-box,
+.le-load-box {
+    background-color: var(--card-color);
+    border: 1px solid var(--le-ink);
+    border-radius: 0;
+    padding: var(--le-pad);
+    overflow: hidden; /* the flush rows inside keep its rounded corners */
+}
+
+.le-add-box+.le-add-box,
+.le-load-box+.le-load-box {
+    margin-top: 6px;
+}
+
+.le-load-box:not(:has(.le-load-pairs)):has(>[data-load-local]) { /* no local levels, only the buttons' box */
+    display: none;
+}
+
+.le-load-box:has(.le-load-pairs) {
+    padding-bottom: 0;
+}
+
+.le-load-box .le-load-pairs {
+    border-bottom: none; /* the box's outline is under the last level */
+}
+
+.le-load-box>.le-grid:first-child { /* new, import, and export flush with the box's top */
+    margin-top: calc(-1 * var(--le-pad));
+    border-top-width: 0;
+}
+
+.le-pair {
+    display: flex;
+    min-width: 0;
+    border: 0 solid var(--le-line);
+}
+
+.le-pair+.le-pair {
+    border-top-width: 1px; /* the line between rows, the menu's outline is the first row's top */
+}
+
+.le-pair .le-button {
+    border: none;
+    box-shadow: none;
+    padding: 2px 6px; /* as tall as the other grid buttons */
+}
+
+.le-pair .le-button:first-child {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    padding-left: var(--le-pad); /* the name lines up with the panel's text */
+}
+
+.le-pair .le-button:last-child {
+    border-left: 1px solid var(--le-line);
+    padding: 2px 5px;
+}
+
+/* inspector, written like code */
+.le-name {
+    font-weight: bold;
+}
+
+.le-id {
+    color: var(--le-faint);
+}
+
+.le-code {
+    margin: 4px 0;
+}
+
+.le-prop {
+    padding-left: 2ch;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.le-prop .color-var[title] {
+    cursor: help;
+}
+
+/* a number's name drags left or right to change it, see scrubStart() */
+.le-prop .color-var.le-scrub,
+body.le-scrubbing,
+body.le-scrubbing * {
+    cursor: ew-resize;
+}
+
+body.le-scrubbing {
+    user-select: none;
+}
+
+.le-prop input.le-value {
+    padding: 0;
+    border: none;
+    border-bottom: 1px dashed var(--le-rule);
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--le-code-number);
+    max-width: calc(100% - 14ch);
+}
+
+.le-prop:has([data-swatch]) input.le-value { /* a color's swatch takes room too, so its closing quote stays in view */
+    max-width: calc(100% - 20ch);
+}
+
+.le-prop input.le-value:focus {
+    outline: none;
+    border-bottom: 1px solid var(--le-on-bar);
+}
+
+.le-prop input.le-rotate-arg {
+    padding: 0 2px;
+    border-bottom: none;
+    background-color: var(--le-sheet);
+    text-align: center;
+}
+
+.le-prop input.le-rotate-arg:hover {
+    background-color: var(--le-hover);
+}
+
+.le-prop input.le-rotate-arg:focus {
+    border-bottom: none;
+    background-color: #fff;
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+.le-prop input.le-text,
+.le-quote {
+    color: var(--le-code-string);
+}
+
+.le-prop select,
+select.le-switch { /* like a value, its color with a dashed line under it, the arrow says it's a list */
+    padding: 0 1px;
+    border: none;
+    border-bottom: 1px dashed var(--le-rule);
+    border-radius: 0;
+    background-color: transparent;
+    font: inherit;
+    color: var(--le-code-number);
+    cursor: pointer;
+}
+
+.le-prop select[data-key="mobTier"] {
+    min-height: 1.3em;
+}
+
+.le-prop select:focus,
+select.le-switch:focus {
+    outline: none;
+    border-bottom: 1px solid var(--le-on-bar);
+}
+
+select.le-switch:hover {
+    background-color: var(--le-hover);
+}
+
+select.le-switch.le-mixed {
+    color: hsl(30, 80%, 40%);
+    font-style: italic;
+}
+
+.le-prop select.le-inline-add {
+    width: 6.2ch;
+    min-height: 0;
+    line-height: 1.3;
+    vertical-align: baseline;
+    color: var(--le-code-call);
+}
+
+.le-prop select.le-inline-add:hover {
+    background-color: var(--le-hover);
+}
+
+.le-prop select.le-inline-add.le-rich-list::picker-icon {
+    font-size: 0.75em;
+    margin-left: 2px;
+    color: var(--le-soft);
+}
+
+@supports (field-sizing: content) {
+    .le-prop select,
+    .le-prop select.le-inline-add,
+    select.le-switch {
+        width: auto;
+        field-sizing: content;
+    }
+}
+
+.le-comment {
+    color: var(--le-code-comment);
+}
+
+.le-prop.le-comment {
+    font-style: italic;
+}
+
+.le-swatch {
+    width: 16px;
+    height: 14px;
+    padding: 0;
+    border: 1px solid var(--le-faint);
+    border-radius: 0;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.le-swatch::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.le-swatch::-webkit-color-swatch {
+    border: none;
+}
+
+.le-prop.le-spot-row,
+.le-sub-props > .le-prop {
+    padding-left: 4ch;
+}
+
+.le-spot-remove,
+.le-spot-jump {
+    padding: 0 2px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.le-spot-remove {
+    color: var(--le-faint);
+}
+
+.le-spot-remove:hover {
+    background-color: var(--le-hover);
+    color: var(--le-fix);
+}
+
+.le-spot-jump {
+    color: var(--le-code-comment);
+}
+
+.le-spot-jump:hover {
+    background-color: var(--le-hover);
+    color: var(--le-code);
+}
+
+/* collides: [player map body], names in the mask are code colored, the rest are crossed out, click toggles */
+.le-prop.le-mask,
+.le-prop.le-wrap {
+    white-space: normal;
+}
+
+.le-chip {
+    margin: 0 0.5ch 0 0;
+    padding: 0 2px;
+    border: 1px solid transparent;
+    background: transparent;
+    font: inherit;
+    color: var(--le-off);
+    text-decoration: line-through;
+    cursor: pointer;
+}
+
+.le-chip:hover {
+    border-color: var(--le-faint);
+}
+
+.le-chip.le-on {
+    color: var(--le-code-number);
+    text-decoration: none;
+}
+
+.le-chip.le-mixed {
+    color: hsl(30, 80%, 40%);
+    text-decoration: none;
+    font-style: italic;
+}
+
+.le-mask .le-chip:last-of-type {
+    margin-right: 0;
+}
+
+.le-chip-x {
+    margin-left: 2px;
+    color: var(--le-faint);
+}
+
+.le-link-chip:hover .le-chip-x {
+    color: var(--le-fix);
+}
+
+/* veto: [hydraBoss] list▾, vetoed mobs and bosses are crossed out like collides' names, in the inline list too */
+.le-chip .le-mob-icon {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 2px;
+    opacity: 0.5;
+}
+
+.le-chip.le-on .le-mob-icon {
+    opacity: 1;
+}
+
+.le-rich-list option.le-vetoed {
+    color: var(--le-off);
+    text-decoration: line-through;
+}
+
+.le-rich-list option.le-vetoed .le-mob-icon {
+    opacity: 0.4;
+}
+
+.le-rich-list option.le-picked {
+    color: var(--le-code-number);
+    font-weight: 600;
+}
+
+/* vertex editing */
+.le-count {
+    padding: 0 0.6ch;
+    border-top: 1px solid var(--le-ink);
+    border-bottom: 1px solid var(--le-ink);
+    line-height: 1.35;
+}
+
+.le-path {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 2px;
+    padding: 2px 4px;
+    border: 1px dashed var(--le-rule);
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    color: #000;
+    white-space: pre-wrap;
+    resize: vertical;
+}
+
+.le-path:focus {
+    outline: none;
+    border: 1px solid var(--le-on-bar);
+}
+
+.le-error {
+    color: var(--le-fix);
+    white-space: normal;
+}
+
+/* the level as javascript, opened from the export menu */
+body.level-editor #level-editor-code:not(.le-open) {
+    display: none;
+}
+
+#level-editor-code {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    width: min(900px, calc(100vw - 32px));
+    font-family: var(--font-mono);
+}
+
+/* the code panel's box is see-through over a pre with its text in colors, like the info box's code box */
+.le-panel-box {
+    position: relative;
+    margin-top: 6px;
+}
+
+#level-editor-code textarea,
+.le-panel-colors {
+    box-sizing: border-box;
+    width: 100%;
+    height: min(70vh, 700px);
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--le-rule);
+    border-radius: 0;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: pre;
+}
+
+#level-editor-code textarea {
+    position: relative;
+    display: block;
+    background: transparent;
+    color: transparent;
+    caret-color: #000;
+    resize: none;
+}
+
+#level-editor-code textarea::placeholder {
+    color: var(--le-muted);
+}
+
+#level-editor-code textarea::selection {
+    background-color: var(--le-text-select);
+}
+
+.le-panel-colors {
+    isolation: isolate;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-color: transparent;
+    background-color: #fff;
+    color: var(--le-code);
+    pointer-events: none;
+}
+
+#level-editor-code [hidden] {
+    display: none;
+}
+
+/* an element's or the level's code: runs once, level.custom, and level.customTopLayer stacked like a sandwich, drag the lines between them, a folded part is a strip with its name */
+/* the lines the code panel opened for, behind the text */
+.le-code-focus {
+    position: absolute;
+    left: 0;
+    width: 10000px;
+    background-color: var(--le-text-select);
+    opacity: 0.35;
+    z-index: -1;
+}
+
+.le-report {
+    box-sizing: border-box;
+    max-height: min(70vh, 700px);
+    margin-top: 6px;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid var(--le-rule);
+    border-radius: 0;
+    background: #fff;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.le-report-head {
+    font-weight: bold;
+}
+
+.le-report-section {
+    margin-top: 8px;
+    color: var(--le-faint);
+    font-style: italic;
+}
+
+/* the import warning, a pasted level's javascript before it runs, see confirmImport() */
+.le-import-warning {
+    color: var(--le-fix);
+}
+
+.le-import-flags code {
+    font-family: var(--font-mono);
+    color: var(--le-fix);
+}
+
+.le-import-code {
+    margin: 2px 0 0;
+    padding: 4px 6px;
+    overflow-x: auto;
+    background-color: var(--le-sheet);
+    color: var(--le-code);
+    white-space: pre;
+}
+
+/* the analysis in the inspector, see inspectAnalysis() */
+.le-analysis {
+    margin-top: 4px;
+    font-size: 11px;
+}
+
+.le-analysis-section {
+    margin: 8px 0 2px;
+    color: var(--le-faint);
+}
+
+/* history in the inspector, see inspectHistory(), its lines are like the analysis' */
+.le-history-lines {
+    margin-top: 2px;
+}
+
+/* this session's steps scroll on their own, so saved versions stay close */
+.le-history-steps {
+    max-height: 40vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.le-history-line.le-undone {
+    color: var(--le-off);
+}
+
+.le-history-save {
+    display: flex;
+    align-items: baseline;
+    margin: 2px 0;
+    font-size: 12px;
+}
+
+.le-version-name {
+    flex: 1;
+    min-width: 0;
+    padding: 0 3px;
+    border: none;
+    border-radius: 0;
+    background-color: var(--le-sheet);
+    font: inherit;
+    color: var(--le-code-string);
+}
+
+.le-version-name::placeholder {
+    color: var(--le-code-comment);
+}
+
+.le-version-name:hover {
+    background-color: var(--le-hover);
+}
+
+.le-version-name:focus {
+    outline: none;
+    border-bottom: none;
+    background-color: #fff;
+    box-shadow: inset 0 -2px 0 var(--le-on-bar);
+}
+
+.le-analysis-line,
+.le-history-line {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 2px 3px;
+    border: none;
+    border-radius: 0;
+    background: none;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+button.le-analysis-line,
+button.le-history-line {
+    cursor: pointer;
+}
+
+button.le-analysis-line:hover,
+button.le-history-line:hover {
+    background-color: var(--le-hover);
+}
+
+.le-analysis-line.le-current,
+.le-history-line.le-current {
+    background-color: var(--le-on);
+    color: var(--le-on-ink);
+}
+
+.le-analysis-status {
+    font-weight: bold;
+}
+
+.le-analysis-value {
+    color: var(--le-soft);
+}
+
+/* what clicking the line adds */
+.le-analysis-add {
+    float: right;
+    color: var(--le-code-string);
+}
+
+.le-analysis-text {
+    display: block;
+    padding-left: 5ch;
+    color: var(--le-muted);
+}
+
+/* a fix the editor can do to the line above's elements, see levelAnalysis.repair() */
+.le-analysis-repair {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1px 3px 3px 5ch;
+    border: none;
+    border-radius: 0;
+    background: none;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--le-code-string);
+    cursor: pointer;
+}
+
+.le-minimap {
+    display: block;
+    width: calc(100% + 2 * var(--le-pad));
+    height: 80px;
+    margin: calc(-1 * var(--le-pad)) calc(-1 * var(--le-pad)) 6px;
+    border-radius: var(--le-inner-radius) var(--le-inner-radius) 0 0;
+    border-bottom: 1px solid var(--le-rule-light);
+    cursor: crosshair;
+}
+
+/* several selected, the close up of them at the top of the inspector, a click fits them in the view */
+.le-minimap[data-selection-map] {
+    cursor: zoom-in;
+}
+
+.le-analysis-repair:hover {
+    background-color: var(--le-hover);
+}
+
+.le-analysis-line.le-fix .le-analysis-status {
+    color: var(--le-fix);
+}
+
+.le-analysis-line.le-warn .le-analysis-status {
+    color: var(--le-warn);
+}
+
+.le-analysis-line.le-note .le-analysis-status {
+    color: var(--le-note);
+}
+
+.le-analysis-line.le-ok .le-analysis-status {
+    color: var(--le-ok);
+}
+
+.le-analysis-line.le-ok {
+    color: var(--le-muted);
+}
+
+.le-report-line {
+    display: grid;
+    grid-template-columns: 5ch 20ch 12ch 1fr;
+    column-gap: 1ch;
+}
+
+.le-report-line span:first-child {
+    font-weight: bold;
+}
+
+.le-report-line.le-fix span:first-child {
+    color: var(--le-fix);
+}
+
+.le-report-line.le-warn span:first-child {
+    color: var(--le-warn);
+}
+
+.le-report-line.le-note span:first-child {
+    color: var(--le-note);
+}
+
+.le-report-line.le-ok span:first-child {
+    color: var(--le-ok);
+}
+
+.le-report-line.le-ok {
+    color: var(--le-muted);
+}
+
+/* optional rounded corners, toggled by settings.isRoundedCorners */
+:root.rounded-corners {
+    --choose-gap: 10px;
+}
+
+:root.rounded-corners .SVG-button-splash {
+    border-radius: 6px;
+}
+
+:root.rounded-corners #info .details-div {
+    border-radius: 0 6px 6px 0;
+}
+
+:root.rounded-corners .pause-details,
+:root.rounded-corners .le-details,
+:root.rounded-corners .le-add-box,
+:root.rounded-corners .le-load-box {
+    border-radius: 6px;
+}
+
+:root.rounded-corners .le-details {
+    --le-inner-radius: 5px;
+}
+
+:root.rounded-corners .experiment-menu {
+    border-radius: 0 0 8px 8px;
+}
+
+:root.rounded-corners .choose-grid-no-images:not(:has(.training-picker)) {
+    border-radius: 10px;
+}
+
+:root.rounded-corners .choose-grid-no-images .card-text,
+:root.rounded-corners .choose-grid-no-images .research-card,
+:root.rounded-corners .choose-grid-no-images .cancel-card,
+:root.rounded-corners .choose-grid-no-images .stopping-reward,
+:root.rounded-corners .choose-grid-no-images .constraint-module,
+:root.rounded-corners .choose-grid-no-images .grid-container,
+:root.rounded-corners .choose-grid-no-images > .choose-grid-module:not(.card-background) {
+    border-radius: 5px;
+}
+
+:root.rounded-corners .difficulty-option-section > .difficulty-option:first-child {
+    border-top-left-radius: 5px;
+}
+
+:root.rounded-corners .difficulty-option-section > .difficulty-option:nth-child(2) {
+    border-top-right-radius: 5px;
+}
+
+:root.rounded-corners .difficulty-option-section > .difficulty-option:nth-last-child(2) {
+    border-bottom-left-radius: 5px;
+}
+
+:root.rounded-corners .difficulty-option-section > .difficulty-option:last-child {
+    border-bottom-right-radius: 5px;
+}
+
+:root.rounded-corners .difficulty-confirm {
+    border-radius: 5px;
+}
+
+:root.rounded-corners .difficulty-readout {
+    border-radius: 9px;
+}
+
+:root.rounded-corners #hover-help,
+:root.rounded-corners #right-HUD-constraint,
+:root.rounded-corners #text-log,
+:root.rounded-corners .box {
+    border-radius: 6px;
+}
+
+:root.rounded-corners #guns,
+:root.rounded-corners #field,
+:root.rounded-corners #right-HUD,
+:root.rounded-corners .le-hint {
+    border-radius: 5px;
+}

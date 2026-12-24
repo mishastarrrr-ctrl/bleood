@@ -1,0 +1,9 @@
+2048 by Gabriele Cirulli. MIT License, see LICENSE.
+Copied from https://github.com/gabrielecirulli/2048/tree/478b6ec346e3787f589e4af751378d06ded4cbbc
+
+Changed for bleood on 24 December 2026:
+- Loads ../saves.js, which stands in for localStorage.
+- Links to other sites are plain text. The note about the official version is gone, because this is a copy.
+- Left out phone home-screen images and the older font formats.
+
+The font is Clear Sans by Intel, Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

@@ -1,7 +1,7 @@
 // bleood server: static files + the Wisp tunnel Scramjet's transport talks to.
 import http from "node:http";
 import { createReadStream } from "node:fs";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -38,7 +38,26 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".avif": "image/avif",
+  ".ico": "image/x-icon",
+  ".mp3": "audio/mpeg",
+  ".ogg": "audio/ogg",
+  ".oga": "audio/ogg",
+  ".opus": "audio/ogg",
+  ".wav": "audio/wav",
+  ".m4a": "audio/mp4",
+  ".flac": "audio/flac",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "text/xml; charset=utf-8",
   ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
 };
 const SQUASHABLE = new Set([".html", ".js", ".mjs", ".css", ".json", ".wasm", ".svg"]);
 
@@ -71,10 +90,23 @@ function resolvePath(pathname) {
 
 const gate = makeGate(process.env.PASSWORD, sameOrigin);
 
+// Games are other people's code. They run without an origin, even when opened straight in a tab, so they can't
+// reach bleood's files or settings. Keep this in step with the sandbox on the frame in apps/game.js.
+const GAMES = join(await realpath(root), "public", "games") + sep;
+const GAME_HEADERS = {
+  "Content-Security-Policy": "sandbox allow-scripts allow-pointer-lock",
+  "Access-Control-Allow-Origin": "*", // a page with no origin needs this to load even its own files
+};
+
 async function serve(req, res) {
   if (gate && (await gate.handle(req, res))) return;
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" }).end();
+    return;
+  }
+  if (req.url === "/games-base") {
+    // where a signed-in page should load games from
+    res.writeHead(200, { "Content-Type": TYPES[".json"], "Cache-Control": "no-store" }).end(JSON.stringify(gate ? gate.gamesBase() : "/games/"));
     return;
   }
 
@@ -85,7 +117,9 @@ async function serve(req, res) {
     // malformed URL: falls through to 404
   }
   const info = file && (await stat(file).catch(() => null));
-  if (!info?.isFile()) {
+  // the true path on disk, so no odd spelling of the address can dodge the sandbox
+  const isGame = !!info && (await realpath(file)).startsWith(GAMES);
+  if (!info?.isFile() || (req.gamesOnly && !isGame)) {
     res.writeHead(404, { "Content-Type": "text/plain" }).end("Nothing on this floe.");
     return;
   }
@@ -98,6 +132,7 @@ async function serve(req, res) {
     "X-Content-Type-Options": "nosniff",
     ETag: etag,
     Vary: "Accept-Encoding",
+    ...(isGame && GAME_HEADERS),
   };
   if (req.headers["if-none-match"] === etag) {
     res.writeHead(304, headers).end();
